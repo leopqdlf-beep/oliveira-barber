@@ -1,4 +1,6 @@
 {
+  "shopOpen": true,
+  "closedMessage": "Estamos fechados no momento. Voltamos em breve!",
   "whatsapp": "5521969429363",
   "openingTime": "09:00",
   "closingTime": "20:00",

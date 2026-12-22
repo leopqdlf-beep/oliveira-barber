@@ -1,0 +1,99 @@
+{
+  "whatsapp": "5521969429363",
+  "openingTime": "09:00",
+  "closingTime": "20:00",
+  "slotStep": 15,
+  "plans": [
+    {
+      "tag": "ESSENCIAL E COMPLETO",
+      "name": "PLANO BÁSICO",
+      "price": "R$ 110,00",
+      "description": "4 cortes · aproximadamente R$ 27,50 por visita"
+    },
+    {
+      "tag": "MAIS CUIDADO, MAIS ESTILO",
+      "name": "PLANO TOP",
+      "price": "R$ 130,00",
+      "description": "4 cortes + 2 barbas + sobrancelha"
+    },
+    {
+      "tag": "O MÁXIMO EM CUIDADO",
+      "name": "PLANO VIP",
+      "price": "R$ 140,00",
+      "description": "4 cortes + 4 barbas + sobrancelha"
+    },
+    {
+      "tag": "LIBERDADE TOTAL",
+      "name": "PLANO MASTER",
+      "price": "R$ 180,00",
+      "description": "Cortes ilimitados"
+    }
+  ],
+  "services": [
+    {
+      "name": "Corte Kids até 6 anos",
+      "price": "R$ 50,00",
+      "duration": "30 min"
+    },
+    {
+      "name": "Corte a domicílio",
+      "price": "Consultar",
+      "duration": "1 hora"
+    },
+    {
+      "name": "Nevou",
+      "price": "R$ 65,00",
+      "duration": "1h 30min"
+    },
+    {
+      "name": "Acabamento",
+      "price": "R$ 10,00",
+      "duration": "5 min"
+    },
+    {
+      "name": "Sobrancelha",
+      "price": "R$ 10,00",
+      "duration": "5 min"
+    },
+    {
+      "name": "Barba",
+      "price": "R$ 25,00",
+      "duration": "20 min"
+    },
+    {
+      "name": "Pigmentação",
+      "price": "R$ 15,00",
+      "duration": "10 min"
+    },
+    {
+      "name": "Corte disfarçado",
+      "price": "R$ 35,00",
+      "duration": "30 min"
+    },
+    {
+      "name": "Corte disfarçado navalhado",
+      "price": "R$ 35,00",
+      "duration": "30 min"
+    },
+    {
+      "name": "Corte 1 pente",
+      "price": "R$ 25,00",
+      "duration": "15 min"
+    },
+    {
+      "name": "Corte na tesoura",
+      "price": "R$ 40,00",
+      "duration": "30 min"
+    },
+    {
+      "name": "Corte & Barba",
+      "price": "R$ 60,00",
+      "duration": "30 min"
+    },
+    {
+      "name": "Corte máquina & tesoura",
+      "price": "R$ 40,00",
+      "duration": "30 min"
+    }
+  ]
+}

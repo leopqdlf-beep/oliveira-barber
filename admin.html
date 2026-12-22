@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080808">
+<title>Oliveira Barber | Área do Administrador</title>
+<style>
+:root{--gold:#c9a64e;--light:#f2d98e;--bg:#080808;--panel:#151515;--muted:#aaa;--danger:#d96b6b;--ok:#7fd89b}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% -10%,#30250e 0,#0b0b0b 42%,#050505 100%);color:#f7f3e9;font-family:Arial,Helvetica,sans-serif;min-height:100vh}
+.wrap{max-width:860px;margin:auto;padding:22px 17px 70px}
+header{text-align:center;padding:12px 0 22px;border-bottom:1px solid #55431e}
+.logo{width:min(210px,58vw);height:auto;display:block;margin:0 auto 10px;object-fit:contain;filter:drop-shadow(0 5px 18px #c99b36aa)}
+.kicker{font-size:10px;letter-spacing:.28em;color:var(--light);text-transform:uppercase}
+h1{font:500 clamp(22px,5vw,32px)/1.2 Georgia,serif;letter-spacing:.06em;margin:10px 0 8px}
+.sub{margin:0 auto;color:#c9c1b0;line-height:1.5;max-width:560px;font-size:13px}
+.top-nav{display:flex;justify-content:center;gap:10px;margin-top:14px;flex-wrap:wrap}
+.pill-link{display:inline-block;padding:9px 14px;border-radius:10px;border:1px solid #5a4926;background:#191919;color:var(--light);text-decoration:none;font-size:12px;font-weight:bold;letter-spacing:.04em}
+.pill-link:hover{border-color:var(--light)}
+.panel{background:linear-gradient(145deg,#191919,#101010);border:1px solid #4b3b1d;border-radius:18px;padding:20px;margin-top:20px;box-shadow:0 15px 45px #0006}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+h2{font:500 22px Georgia,serif;color:var(--light);margin:0}
+.intro{color:#aaa18f;font-size:13px;line-height:1.5;margin:0 0 16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid-3{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px}
+.grid-4{display:grid;grid-template-columns:1fr 1fr 120px 1fr;gap:10px}
+.full{grid-column:1/-1}
+label{display:block;font-size:12px;color:#e0d6c1;margin:0 0 6px}
+input,textarea{width:100%;background:#242424;color:#fff;border:1px solid #4b4b4b;border-radius:10px;padding:11px 12px;font-size:14px;outline:none;font-family:inherit}
+input:focus,textarea:focus{border-color:var(--gold)}
+.item-card{background:#1b1b1b;border:1px solid #463a21;border-radius:14px;padding:14px;margin-bottom:12px}
+.item-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.item-badge{font-size:11px;letter-spacing:.12em;color:var(--light);text-transform:uppercase;font-weight:bold}
+.item-controls{display:flex;gap:6px}
+button{font-family:inherit;cursor:pointer}
+.mini-btn{border:1px solid #555;background:#262626;color:#eee;border-radius:8px;padding:5px 9px;font-size:12px}
+.mini-btn:hover{border-color:var(--light);color:var(--light)}
+.mini-btn.danger{border-color:#6e3636;color:#f3a3a3}
+.mini-btn.danger:hover{background:#3a1d1d;border-color:var(--danger)}
+.add-btn{border:1px solid #8e6b28;background:#231d10;color:var(--light);border-radius:10px;padding:10px 14px;font-size:12px;font-weight:bold;letter-spacing:.04em}
+.add-btn:hover{background:#332914}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.action{border:0;border-radius:11px;padding:14px 18px;font-size:14px;font-weight:bold;letter-spacing:.05em}
+.primary{background:linear-gradient(135deg,#f0d887,#b58d36);color:#171208;flex:1;min-width:220px}
+.primary:disabled{opacity:.5;cursor:not-allowed}
+.secondary{background:#282828;color:#eee;border:1px solid #555}
+.secondary:hover{border-color:var(--light);color:var(--light)}
+.check-row{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12px;color:#c9c1b0}
+.check-row input{width:auto;margin:0}
+details{margin-top:12px;background:#161616;border:1px solid #3c321d;border-radius:11px;padding:12px 14px;font-size:12px;color:#c9c1b0;line-height:1.6}
+summary{cursor:pointer;color:var(--light);font-weight:bold}
+details ol{margin:10px 0 0 18px;padding:0}
+details li{margin-bottom:5px}
+code{background:#2a2518;color:var(--light);padding:2px 6px;border-radius:5px;font-size:12px}
+#status{display:none;margin-top:14px;padding:13px 15px;border-radius:11px;font-size:13px;line-height:1.5}
+#status.ok{display:block;background:#13261a;border:1px solid #2e6b44;color:#b8f0c8}
+#status.err{display:block;background:#2a1515;border:1px solid #7d3636;color:#f6bcbc}
+#status.info{display:block;background:#241e10;border:1px solid #7a6026;color:#f2d98e}
+.hint{font-size:12px;color:#9e9584;margin-top:10px;line-height:1.5}
+@media(max-width:680px){
+  .wrap{padding:14px 12px 54px}
+  .panel{padding:16px}
+  .grid,.grid-3,.grid-4{grid-template-columns:1fr}
+  .full{grid-column:auto}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <img class="logo" src="logo.webp" alt="Oliveira Barber">
+  <div class="kicker">Painel Administrativo</div>
+  <h1>GESTÃO DE PREÇOS E SERVIÇOS</h1>
+  <p class="sub">Altere valores, planos, serviços avulsos e horários. Ao publicar no GitHub, os novos preços aparecem para todos os clientes.</p>
+  <div class="top-nav">
+    <a class="pill-link" href="index.html">← VOLTAR AO SITE DE AGENDAMENTO</a>
+  </div>
+</header>
+
+<section class="panel">
+  <div class="panel-head">
+    <h2>1. Conexão com o GitHub</h2>
+    <button type="button" class="mini-btn danger" id="clearCreds">Limpar credenciais salvas</button>
+  </div>
+  <p class="intro">Necessário apenas para salvar automaticamente direto no seu site online. Seu token fica salvo somente neste aparelho e nunca vai para o código público.</p>
+  <div class="grid-4">
+    <div><label for="ghOwner">Usuário do GitHub</label><input id="ghOwner" placeholder="seu-usuario"></div>
+    <div><label for="ghRepo">Nome do repositório</label><input id="ghRepo" placeholder="oliveira-barber"></div>
+    <div><label for="ghBranch">Branch</label><input id="ghBranch" value="main" placeholder="main"></div>
+    <div><label for="ghToken">Token do GitHub (PAT)</label><input id="ghToken" type="password" placeholder="github_pat_..." autocomplete="off"></div>
+  </div>
+  <label class="check-row"><input type="checkbox" id="rememberCreds" checked> Lembrar estas credenciais neste navegador (celular/PC do administrador)</label>
+  <details>
+    <summary>Como criar o Token do GitHub em 1 minuto (grátis)</summary>
+    <ol>
+      <li>No GitHub, clique na sua foto (topo direito) → <strong>Settings</strong> → <strong>Developer settings</strong> (fim do menu esquerdo).</li>
+      <li>Clique em <strong>Personal access tokens</strong> → <strong>Fine-grained tokens</strong> → <strong>Generate new token</strong>.</li>
+      <li>Dê um nome (ex.: <code>Oliveira Barber Admin</code>) e escolha a validade desejada.</li>
+      <li>Em <strong>Repository access</strong>, marque <strong>Only select repositories</strong> e selecione o repositório do seu site (ex.: <code>oliveira-barber</code>).</li>
+      <li>Em <strong>Permissions → Repository permissions</strong>, ache <strong>Contents</strong> e mude para <strong>Read and write</strong>.</li>
+      <li>Clique em <strong>Generate token</strong>, copie o código gerado e cole no campo <strong>Token do GitHub</strong> acima.</li>
+    </ol>
+  </details>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <h2>2. Planos</h2>
+    <button type="button" class="add-btn" id="addPlan">+ Adicionar plano</button>
+  </div>
+  <p class="intro">Edite o nome, selo, valor e descrição de cada plano exibido no site.</p>
+  <div id="plansList"></div>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <h2>3. Serviços avulsos</h2>
+    <button type="button" class="add-btn" id="addService">+ Adicionar serviço</button>
+  </div>
+  <p class="intro">Edite o nome, preço (ex.: <code>R$ 35,00</code> ou <code>Consultar</code>) e duração (ex.: <code>30 min</code>, <code>1h 30min</code>).</p>
+  <div id="servicesList"></div>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <h2>4. Configurações da barbearia</h2>
+  </div>
+  <div class="grid">
+    <div><label for="cfgWhatsapp">WhatsApp da barbearia (com 55 + DDD, só números)</label><input id="cfgWhatsapp" inputmode="numeric" placeholder="5521969429363"></div>
+    <div><label for="cfgStep">Intervalo entre horários (minutos)</label><input id="cfgStep" type="number" min="5" max="120" step="5" value="15"></div>
+    <div><label for="cfgOpen">Horário de abertura</label><input id="cfgOpen" type="time" value="09:00"></div>
+    <div><label for="cfgClose">Horário de fechamento</label><input id="cfgClose" type="time" value="20:00"></div>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <h2>5. Publicar alterações</h2>
+  </div>
+  <p class="intro">Clique em <strong>Salvar e publicar no GitHub</strong> para atualizar o site online automaticamente, ou baixe o arquivo <code>dados.json</code> se preferir enviar manualmente.</p>
+  <div class="actions">
+    <button type="button" class="action primary" id="publishBtn">SALVAR E PUBLICAR NO GITHUB</button>
+    <button type="button" class="action secondary" id="downloadBtn">BAIXAR dados.json</button>
+    <button type="button" class="action secondary" id="reloadBtn">RECARREGAR ATUAIS</button>
+  </div>
+  <div id="status" role="status"></div>
+  <p class="hint">Após publicar no GitHub, o GitHub Pages costuma atualizar o site público em cerca de 1 a 2 minutos.</p>
+</section>
+</div>
+
+<script>
+const DEFAULT_DATA = {
+  whatsapp: '5521969429363',
+  openingTime: '09:00',
+  closingTime: '20:00',
+  slotStep: 15,
+  plans: [
+    { tag: 'ESSENCIAL E COMPLETO', name: 'PLANO BÁSICO', price: 'R$ 110,00', description: '4 cortes · aproximadamente R$ 27,50 por visita' },
+    { tag: 'MAIS CUIDADO, MAIS ESTILO', name: 'PLANO TOP', price: 'R$ 130,00', description: '4 cortes + 2 barbas + sobrancelha' },
+    { tag: 'O MÁXIMO EM CUIDADO', name: 'PLANO VIP', price: 'R$ 140,00', description: '4 cortes + 4 barbas + sobrancelha' },
+    { tag: 'LIBERDADE TOTAL', name: 'PLANO MASTER', price: 'R$ 180,00', description: 'Cortes ilimitados' }
+  ],
+  services: [
+    { name: 'Corte Kids até 6 anos', price: 'R$ 50,00', duration: '30 min' },
+    { name: 'Corte a domicílio', price: 'Consultar', duration: '1 hora' },
+    { name: 'Nevou', price: 'R$ 65,00', duration: '1h 30min' },
+    { name: 'Acabamento', price: 'R$ 10,00', duration: '5 min' },
+    { name: 'Sobrancelha', price: 'R$ 10,00', duration: '5 min' },
+    { name: 'Barba', price: 'R$ 25,00', duration: '20 min' },
+    { name: 'Pigmentação', price: 'R$ 15,00', duration: '10 min' },
+    { name: 'Corte disfarçado', price: 'R$ 35,00', duration: '30 min' },
+    { name: 'Corte disfarçado navalhado', price: 'R$ 35,00', duration: '30 min' },
+    { name: 'Corte 1 pente', price: 'R$ 25,00', duration: '15 min' },
+    { name: 'Corte na tesoura', price: 'R$ 40,00', duration: '30 min' },
+    { name: 'Corte & Barba', price: 'R$ 60,00', duration: '30 min' },
+    { name: 'Corte máquina & tesoura', price: 'R$ 40,00', duration: '30 min' }
+  ]
+};
+
+const CREDS_KEY = 'oliveiraBarberAdminCreds_v1';
+const $ = s => document.querySelector(s);
+let data = JSON.parse(JSON.stringify(DEFAULT_DATA));
+
+function setStatus(type, msg) {
+  const el = $('#status');
+  el.className = type;
+  el.textContent = msg;
+}
+
+function escapeAttr(s) {
+  return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function detectGitHubRepo() {
+  const host = location.hostname || '';
+  if (host.endsWith('.github.io')) {
+    const owner = host.replace('.github.io', '');
+    const parts = location.pathname.split('/').filter(Boolean);
+    const repo = parts.length && !parts[0].endsWith('.html') ? parts[0] : host;
+    if (!$('#ghOwner').value) $('#ghOwner').value = owner;
+    if (!$('#ghRepo').value) $('#ghRepo').value = repo;
+  }
+}
+
+function loadSavedCreds() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(CREDS_KEY) || 'null');
+    if (saved) {
+      if (saved.owner) $('#ghOwner').value = saved.owner;
+      if (saved.repo) $('#ghRepo').value = saved.repo;
+      if (saved.branch) $('#ghBranch').value = saved.branch;
+      if (saved.token) $('#ghToken').value = saved.token;
+    }
+  } catch (e) {}
+  detectGitHubRepo();
+}
+
+function saveCredsIfChecked() {
+  if ($('#rememberCreds').checked) {
+    localStorage.setItem(CREDS_KEY, JSON.stringify({
+      owner: $('#ghOwner').value.trim(),
+      repo: $('#ghRepo').value.trim(),
+      branch: $('#ghBranch').value.trim() || 'main',
+      token: $('#ghToken').value.trim()
+    }));
+  } else {
+    localStorage.removeItem(CREDS_KEY);
+  }
+}
+
+$('#clearCreds').addEventListener('click', () => {
+  localStorage.removeItem(CREDS_KEY);
+  $('#ghToken').value = '';
+  setStatus('info', 'Credenciais removidas deste navegador.');
+});
+
+function renderPlans() {
+  const container = $('#plansList');
+  container.innerHTML = '';
+  data.plans.forEach((plan, i) => {
+    const card = document.createElement('div');
+    card.className = 'item-card';
+    card.innerHTML = `
+      <div class="item-head">
+        <span class="item-badge">Plano #${i + 1}</span>
+        <div class="item-controls">
+          <button type="button" class="mini-btn" data-up="${i}" title="Mover para cima">↑</button>
+          <button type="button" class="mini-btn" data-down="${i}" title="Mover para baixo">↓</button>
+          <button type="button" class="mini-btn danger" data-del="${i}">Remover</button>
+        </div>
+      </div>
+      <div class="grid">
+        <div><label>Nome do plano</label><input data-field="name" value="${escapeAttr(plan.name)}" placeholder="Ex.: PLANO BÁSICO"></div>
+        <div><label>Valor</label><input data-field="price" value="${escapeAttr(plan.price)}" placeholder="Ex.: R$ 110,00"></div>
+        <div><label>Selo (texto acima do nome)</label><input data-field="tag" value="${escapeAttr(plan.tag)}" placeholder="Ex.: ESSENCIAL E COMPLETO"></div>
+        <div><label>Descrição</label><input data-field="description" value="${escapeAttr(plan.description)}" placeholder="Ex.: 4 cortes por mês"></div>
+      </div>
+    `;
+    card.querySelectorAll('input[data-field]').forEach(inp => {
+      inp.addEventListener('input', () => {
+        data.plans[i][inp.dataset.field] = inp.value;
+      });
+    });
+    card.querySelector('[data-up]').addEventListener('click', () => {
+      if (i > 0) { [data.plans[i - 1], data.plans[i]] = [data.plans[i], data.plans[i - 1]]; renderPlans(); }
+    });
+    card.querySelector('[data-down]').addEventListener('click', () => {
+      if (i < data.plans.length - 1) { [data.plans[i + 1], data.plans[i]] = [data.plans[i], data.plans[i + 1]]; renderPlans(); }
+    });
+    card.querySelector('[data-del]').addEventListener('click', () => {
+      data.plans.splice(i, 1);
+      renderPlans();
+    });
+    container.appendChild(card);
+  });
+}
+
+function renderServices() {
+  const container = $('#servicesList');
+  container.innerHTML = '';
+  data.services.forEach((svc, i) => {
+    const card = document.createElement('div');
+    card.className = 'item-card';
+    card.innerHTML = `
+      <div class="item-head">
+        <span class="item-badge">Serviço #${i + 1}</span>
+        <div class="item-controls">
+          <button type="button" class="mini-btn" data-up="${i}" title="Mover para cima">↑</button>
+          <button type="button" class="mini-btn" data-down="${i}" title="Mover para baixo">↓</button>
+          <button type="button" class="mini-btn danger" data-del="${i}">Remover</button>
+        </div>
+      </div>
+      <div class="grid-3">
+        <div><label>Nome do serviço</label><input data-field="name" value="${escapeAttr(svc.name)}" placeholder="Ex.: Corte disfarçado"></div>
+        <div><label>Valor</label><input data-field="price" value="${escapeAttr(svc.price)}" placeholder="Ex.: R$ 35,00"></div>
+        <div><label>Duração</label><input data-field="duration" value="${escapeAttr(svc.duration)}" placeholder="Ex.: 30 min"></div>
+      </div>
+    `;
+    card.querySelectorAll('input[data-field]').forEach(inp => {
+      inp.addEventListener('input', () => {
+        data.services[i][inp.dataset.field] = inp.value;
+      });
+    });
+    card.querySelector('[data-up]').addEventListener('click', () => {
+      if (i > 0) { [data.services[i - 1], data.services[i]] = [data.services[i], data.services[i - 1]]; renderServices(); }
+    });
+    card.querySelector('[data-down]').addEventListener('click', () => {
+      if (i < data.services.length - 1) { [data.services[i + 1], data.services[i]] = [data.services[i], data.services[i + 1]]; renderServices(); }
+    });
+    card.querySelector('[data-del]').addEventListener('click', () => {
+      data.services.splice(i, 1);
+      renderServices();
+    });
+    container.appendChild(card);
+  });
+}
+
+function renderConfig() {
+  $('#cfgWhatsapp').value = data.whatsapp || '';
+  $('#cfgOpen').value = data.openingTime || '09:00';
+  $('#cfgClose').value = data.closingTime || '20:00';
+  $('#cfgStep').value = data.slotStep || 15;
+}
+
+function collectPayload() {
+  const cleanedPlans = data.plans
+    .map(p => ({
+      tag: String(p.tag || '').trim(),
+      name: String(p.name || '').trim(),
+      price: String(p.price || '').trim(),
+      description: String(p.description || '').trim()
+    }))
+    .filter(p => p.name || p.price);
+
+  const cleanedServices = data.services
+    .map(s => ({
+      name: String(s.name || '').trim(),
+      price: String(s.price || '').trim(),
+      duration: String(s.duration || '').trim() || '30 min'
+    }))
+    .filter(s => s.name || s.price);
+
+  return {
+    whatsapp: $('#cfgWhatsapp').value.replace(/\D/g, '') || DEFAULT_DATA.whatsapp,
+    openingTime: $('#cfgOpen').value || '09:00',
+    closingTime: $('#cfgClose').value || '20:00',
+    slotStep: Math.max(5, Number($('#cfgStep').value) || 15),
+    plans: cleanedPlans,
+    services: cleanedServices
+  };
+}
+
+function utf8ToBase64(str) {
+  const bytes = new TextEncoder().encode(str);
+  let binary = '';
+  bytes.forEach(b => binary += String.fromCharCode(b));
+  return btoa(binary);
+}
+
+$('#addPlan').addEventListener('click', () => {
+  data.plans.push({ tag: 'NOVO PLANO', name: 'PLANO PERSONALIZADO', price: 'R$ 0,00', description: 'Descrição do plano' });
+  renderPlans();
+});
+
+$('#addService').addEventListener('click', () => {
+  data.services.push({ name: 'Novo serviço', price: 'R$ 0,00', duration: '30 min' });
+  renderServices();
+});
+
+$('#downloadBtn').addEventListener('click', () => {
+  const payload = collectPayload();
+  const blob = new Blob([JSON.stringify(payload, null, 2) + '\n'], { type: 'application/json;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'dados.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  setStatus('ok', 'Arquivo dados.json baixado! Agora basta substituí-lo no seu repositório do GitHub.');
+});
+
+$('#publishBtn').addEventListener('click', async () => {
+  const owner = $('#ghOwner').value.trim();
+  const repo = $('#ghRepo').value.trim();
+  const branch = $('#ghBranch').value.trim() || 'main';
+  const token = $('#ghToken').value.trim();
+
+  if (!owner || !repo || !token) {
+    setStatus('err', 'Preencha o Usuário do GitHub, Nome do repositório e Token do GitHub na seção 1 (ou use o botão "BAIXAR dados.json").');
+    return;
+  }
+
+  saveCredsIfChecked();
+  const payload = collectPayload();
+  const contentText = JSON.stringify(payload, null, 2) + '\n';
+  const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/dados.json`;
+  const headers = {
+    'Authorization': `Bearer ${token}`,
+    'Accept': 'application/vnd.github+json',
+    'X-GitHub-Api-Version': '2022-11-28'
+  };
+
+  const btn = $('#publishBtn');
+  btn.disabled = true;
+  setStatus('info', 'Salvando alterações no GitHub...');
+
+  try {
+    let sha = undefined;
+    const getRes = await fetch(`${apiUrl}?ref=${encodeURIComponent(branch)}`, { headers, cache: 'no-store' });
+    if (getRes.ok) {
+      const existing = await getRes.json();
+      sha = existing.sha;
+    } else if (getRes.status !== 404) {
+      const errBody = await getRes.json().catch(() => ({}));
+      throw new Error(errBody.message || `Erro HTTP ${getRes.status} ao consultar dados.json`);
+    }
+
+    const putBody = {
+      message: 'Atualiza preços e serviços pelo painel admin',
+      content: utf8ToBase64(contentText),
+      branch
+    };
+    if (sha) putBody.sha = sha;
+
+    const putRes = await fetch(apiUrl, {
+      method: 'PUT',
+      headers: { ...headers, 'Content-Type': 'application/json' },
+      body: JSON.stringify(putBody)
+    });
+
+    if (!putRes.ok) {
+      const errBody = await putRes.json().catch(() => ({}));
+      throw new Error(errBody.message || `Erro HTTP ${putRes.status} ao salvar no GitHub`);
+    }
+
+    data = payload;
+    setStatus('ok', 'Alterações salvas e publicadas no GitHub com sucesso! Em 1 a 2 minutos os novos preços já estarão no ar para todos os clientes.');
+  } catch (err) {
+    setStatus('err', 'Não foi possível publicar no GitHub: ' + err.message + '. Verifique o usuário, nome do repositório e se o Token tem permissão Contents (Read and write).');
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+function base64ToUtf8(b64) {
+  const binary = atob(String(b64 || '').replace(/\s/g, ''));
+  const bytes = Uint8Array.from(binary, c => c.charCodeAt(0));
+  return new TextDecoder().decode(bytes);
+}
+
+async function loadCurrentData(showMessage) {
+  let loaded = null;
+  const owner = $('#ghOwner').value.trim();
+  const repo = $('#ghRepo').value.trim();
+  const branch = $('#ghBranch').value.trim() || 'main';
+  const token = $('#ghToken').value.trim();
+
+  if (owner && repo && token) {
+    try {
+      const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/dados.json?ref=${encodeURIComponent(branch)}`;
+      const res = await fetch(apiUrl, {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Accept': 'application/vnd.github+json',
+          'X-GitHub-Api-Version': '2022-11-28'
+        },
+        cache: 'no-store'
+      });
+      if (res.ok) {
+        const file = await res.json();
+        loaded = JSON.parse(base64ToUtf8(file.content));
+      }
+    } catch (e) {}
+  }
+
+  if (!loaded) {
+    try {
+      const res = await fetch('dados.json?v=' + Date.now(), { cache: 'no-store' });
+      if (res.ok) loaded = await res.json();
+    } catch (e) {}
+  }
+
+  if (loaded && Array.isArray(loaded.plans) && Array.isArray(loaded.services)) {
+    data = { ...DEFAULT_DATA, ...loaded };
+  }
+  renderPlans();
+  renderServices();
+  renderConfig();
+  if (showMessage) setStatus('info', 'Preços atuais recarregados com sucesso.');
+}
+
+$('#reloadBtn').addEventListener('click', () => loadCurrentData(true));
+
+loadSavedCreds();
+loadCurrentData(false);
+</script>
+</body>
+</html>

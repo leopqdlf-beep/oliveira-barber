@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080808">
+<title>Oliveira Barber | Agendamento</title>
+<style>
+:root{--gold:#c9a64e;--light:#f2d98e;--bg:#080808;--panel:#151515;--muted:#aaa}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% -10%,#30250e 0,#0b0b0b 42%,#050505 100%);color:#f7f3e9;font-family:Arial,Helvetica,sans-serif;min-height:100vh}
+.wrap{max-width:760px;margin:auto;padding:22px 17px 56px}
+header{text-align:center;padding:15px 0 25px;border-bottom:1px solid #55431e}
+.logo{width:min(310px,78vw);height:auto;display:block;margin:0 auto 14px;object-fit:contain;filter:drop-shadow(0 5px 22px #c99b36aa)}
+.kicker{font-size:10px;letter-spacing:.3em;color:var(--light);text-transform:uppercase}
+h1{font:500 clamp(25px,6vw,38px)/1.2 Georgia,serif;letter-spacing:.08em;margin:13px 0 8px}
+.sub{margin:0 auto;color:#c9c1b0;line-height:1.55;max-width:500px;font-size:14px}
+.progress{display:flex;align-items:center;gap:7px;margin:25px 0 27px}
+.progress-step{display:flex;align-items:center;gap:7px;flex:1;color:#777;font-size:11px;white-space:nowrap}
+.progress-step .num{width:27px;height:27px;border:1px solid #5b513a;border-radius:50%;display:grid;place-items:center;font-weight:bold}
+.progress-step.active{color:var(--light)}
+.progress-step.active .num,.progress-step.done .num{background:var(--gold);border-color:var(--gold);color:#161108}
+.progress-line{height:1px;background:#514326;flex:1;min-width:8px}
+.panel{background:linear-gradient(145deg,#191919,#101010);border:1px solid #4b3b1d;border-radius:19px;padding:22px;box-shadow:0 15px 45px #0006}
+h2{font:500 24px Georgia,serif;color:var(--light);margin:0 0 8px}
+.intro{color:#aaa18f;font-size:13px;line-height:1.5;margin:0 0 20px}
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 18px}
+.mode-btn{border:1px solid #5a4926;background:#1b1b1b;color:#ddd;border-radius:12px;padding:13px 10px;font-weight:bold;letter-spacing:.04em}
+.mode-btn.active{background:linear-gradient(135deg,#f0d887,#b58d36);color:#171208;border-color:#f0d887}
+.service-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.service{position:relative;text-align:left;border:1px solid #49402d;border-radius:13px;background:linear-gradient(145deg,#262626,#141414);color:#fff;padding:14px;min-height:104px;transition:.18s}
+.service:hover{border-color:var(--light)}
+.service.selected{border:2px solid var(--light);background:linear-gradient(145deg,#342a14,#17130b)}
+.service strong{display:block;font-size:14px;line-height:1.35;margin:0 18px 10px 0}
+.service small{display:flex;justify-content:space-between;gap:8px;color:#bcb5a7;font-size:12px}
+.service .check{position:absolute;right:10px;top:8px;color:var(--light);font-size:16px}
+[hidden]{display:none!important}
+.plan{cursor:pointer;text-align:left;color:#fff;background:linear-gradient(145deg,#252525,#121212);border:1px solid #554522;border-radius:15px;padding:18px;min-height:160px;transition:.18s}
+.plan:hover{border-color:var(--light);transform:translateY(-2px)}
+.plan.selected{border:2px solid var(--light);background:linear-gradient(145deg,#342a14,#17130b);box-shadow:0 0 0 2px #c9a64e22}
+.plan .tag{font-size:10px;letter-spacing:.17em;color:var(--light);font-weight:bold}
+.plan h3{font-size:16px;letter-spacing:.08em;margin:10px 0 7px}
+.price{font:30px Georgia,serif;color:var(--light);margin:0 0 8px}
+.plan p{font-size:13px;color:#c9c1b0;line-height:1.45;margin:0}
+.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field.full{grid-column:1/-1}
+label{display:block;font-size:13px;color:#e0d6c1;margin:0 0 7px}
+input,select,textarea{width:100%;background:#242424;color:#fff;border:1px solid #4b4b4b;border-radius:10px;padding:14px;font-size:15px;outline:none;font-family:inherit}
+input:focus,select:focus,textarea:focus{border-color:var(--gold)}
+textarea{resize:vertical}
+.actions{display:flex;gap:10px;margin-top:20px}
+button{font-family:inherit;cursor:pointer}
+.action{border:0;border-radius:11px;padding:15px 18px;font-size:14px;font-weight:bold;letter-spacing:.06em}
+.primary{background:linear-gradient(135deg,#f0d887,#b58d36);color:#171208;flex:1}
+.secondary{background:#282828;color:#eee;border:1px solid #555;min-width:112px}
+.primary:disabled{opacity:.45;cursor:not-allowed}
+.summary{background:#222;border:1px solid #554522;border-radius:12px;padding:16px;line-height:1.8;color:#ddd;font-size:14px}
+.summary strong{color:var(--light)}
+.hint{font-size:12px;color:#a9a08e;line-height:1.5;margin:13px 0 0}
+#result{display:none;margin-top:15px;padding:14px;border:1px solid #6a5428;border-radius:10px;color:#f1dda2;line-height:1.5;font-size:13px}
+footer{text-align:center;color:#777;font-size:11px;margin-top:27px;letter-spacing:.1em}
+.admin-link{display:inline-block;margin-top:10px;color:#6d6452;text-decoration:none;font-size:11px;letter-spacing:.08em;padding:4px 8px;border-radius:6px;transition:.15s}
+.admin-link:hover{color:var(--light)}
+#availabilityHint{font-size:12px;color:var(--muted,#aaa);margin-top:8px;line-height:1.5}
+#time option{background:#1b1b1b;color:#fff}
+#time option:disabled{color:#777}
+.location-section{margin-top:28px;padding:22px;background:linear-gradient(145deg,#191919,#101010);border:1px solid #4b3b1d;border-radius:19px;box-shadow:0 15px 45px #0006}
+.location-section h2{font:500 24px Georgia,serif;color:var(--light);margin:0 0 8px}
+.location-address{color:#c9c1b0;font-size:14px;line-height:1.6;margin:0 0 15px}
+.location-map-card{min-height:260px;border:1px solid #554522;border-radius:12px;background:radial-gradient(circle at 50% 38%,#3b3019 0,#242016 34%,#171717 72%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:9px;padding:24px;color:#f7f3e9}
+.location-pin{font-size:38px;line-height:1}
+.location-map-card strong{font:500 23px Georgia,serif;color:var(--light)}
+.location-map-card span{font-size:14px;color:#eee}
+.location-map-card small{font-size:12px;color:#aaa18f}
+.location-map-open{display:inline-block;margin-top:7px;padding:10px 14px;border:1px solid #8e6b28;border-radius:9px;color:var(--light);text-decoration:none;font-size:12px;font-weight:bold}
+.location-link{display:inline-block;margin-top:14px;padding:12px 16px;border-radius:10px;background:linear-gradient(135deg,#f0d887,#b58d36);color:#171208;text-decoration:none;font-size:13px;font-weight:bold;letter-spacing:.04em}
+@media(max-width:560px){
+  .wrap{padding:13px 13px 38px}
+  .panel{padding:18px}
+  .plans{grid-template-columns:1fr}
+  .plan{min-height:0}
+  .service-grid{grid-template-columns:1fr}
+  .mode-switch{grid-template-columns:1fr}
+  .field-grid{grid-template-columns:1fr}
+  .field.full{grid-column:auto}
+  .progress-step{font-size:10px;gap:5px}
+  .progress-step .num{width:25px;height:25px}
+  .progress-line{min-width:4px}
+  .actions{gap:8px}
+  .secondary{min-width:94px}
+  .location-section{padding:18px}
+  .location-map-card{min-height:230px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <img class="logo" src="logo.webp" alt="Oliveira Barber">
+  <div class="kicker">Barbearia • Estilo • Tradição</div>
+  <h1>OLIVEIRA BARBER</h1>
+  <p class="sub">Seu estilo merece cuidado. Escolha um plano ou serviços avulsos e agende em poucos passos.</p>
+</header>
+
+<div class="progress" aria-label="Etapas do agendamento">
+  <div class="progress-step active" id="p1"><span class="num">1</span><span>Plano</span></div><div class="progress-line"></div>
+  <div class="progress-step" id="p2"><span class="num">2</span><span>Seus dados</span></div><div class="progress-line"></div>
+  <div class="progress-step" id="p3"><span class="num">3</span><span>Horário</span></div>
+</div>
+
+<form id="booking" class="panel">
+  <section class="stage" id="stage1">
+    <h2>O que deseja agendar?</h2>
+    <p class="intro">Escolha entre nossos planos especiais ou serviços avulsos. São opções separadas.</p>
+    <div class="mode-switch" role="group" aria-label="Tipo de agendamento">
+      <button type="button" class="mode-btn active" id="choosePlans">NOSSOS PLANOS</button>
+      <button type="button" class="mode-btn" id="chooseServices">SERVIÇOS AVULSOS</button>
+    </div>
+
+    <div id="plansArea">
+      <h3 style="color:var(--light);font-size:15px;margin:0 0 12px">Planos</h3>
+      <div class="plans" id="plansGrid"></div>
+      <p class="hint" id="planHint">Toque em um dos planos para selecioná-lo.</p>
+    </div>
+
+    <div id="servicesArea" hidden>
+      <h3 style="color:var(--light);font-size:15px;margin:0 0 12px">Serviços avulsos</h3>
+      <p class="intro">Selecione um ou mais serviços. Eles não fazem parte dos planos.</p>
+      <div class="service-grid" id="serviceGrid"></div>
+      <p class="hint" id="serviceHint">Nenhum serviço selecionado.</p>
+    </div>
+
+    <div class="actions"><button class="action primary" id="next1" type="button" disabled>CONTINUAR →</button></div>
+  </section>
+
+  <section class="stage" id="stage2" hidden>
+    <h2>Seus dados</h2>
+    <p class="intro">Como podemos identificar e contatar você?</p>
+    <div class="field-grid">
+      <div class="field full"><label for="name">Nome completo</label><input id="name" name="name" autocomplete="name" placeholder="Seu nome e sobrenome" required></div>
+      <div class="field"><label for="phone">Seu WhatsApp</label><input id="phone" name="phone" autocomplete="tel" type="tel" inputmode="numeric" maxlength="15" placeholder="(21) 99999-9999" aria-describedby="phoneHint" required><small id="phoneHint" style="display:block;color:#aaa;font-size:11px;margin-top:6px">Digite DDD + 9 dígitos. A formatação é automática.</small></div>
+      <div class="field"><label for="email">E-mail (opcional)</label><input id="email" name="email" type="email" autocomplete="email" placeholder="voce@email.com"></div>
+    </div>
+    <div class="actions"><button class="action secondary" type="button" data-back="1">← VOLTAR</button><button class="action primary" id="next2" type="button">CONTINUAR →</button></div>
+  </section>
+
+  <section class="stage" id="stage3" hidden>
+    <h2>Escolha o horário</h2>
+    <p class="intro">Escolha a data e o horário desejados. Horários já registrados neste dispositivo serão bloqueados.</p>
+    <div class="field-grid">
+      <div class="field"><label for="date">Data desejada</label><input id="date" name="date" type="date" required></div>
+      <div class="field"><label for="time">Horário desejado</label><select id="time" name="time" required><option value="">Selecione um horário</option></select><p id="availabilityHint">Selecione uma data para consultar os horários registrados neste dispositivo.</p></div>
+      <div class="field full"><label for="message">Observações (opcional)</label><textarea id="message" name="message" rows="3" placeholder="Conte se tem alguma preferência"></textarea></div>
+      <div class="field full"><div class="summary" id="summary"></div></div>
+    </div>
+    <div class="actions"><button class="action secondary" type="button" data-back="2">← VOLTAR</button><button class="action primary" type="submit">ENVIAR PELO WHATSAPP ↗</button></div>
+    <p class="hint">Ao enviar, o horário será registrado neste navegador e o WhatsApp abrirá com sua solicitação. A barbearia confirmará pelo WhatsApp.</p>
+    <div id="result" role="status"></div>
+  </section>
+</form>
+
+<section class="location-section" aria-labelledby="locationTitle">
+  <h2 id="locationTitle">Onde estamos</h2>
+  <p class="location-address">📍 Rua Auristela, 186 – Santa Cruz, Rio de Janeiro – RJ<br>CEP 23550-351</p>
+  <div class="location-map-card" role="group" aria-label="Localização da Oliveira Barber">
+    <div class="location-pin" aria-hidden="true">📍</div>
+    <strong>Oliveira Barber</strong>
+    <span>Rua Auristela, 186 · Santa Cruz</span>
+    <small>Rio de Janeiro – RJ · CEP 23550-351</small>
+    <a class="location-map-open" href="https://www.google.com/maps/search/?api=1&query=-22.9323974%2C-43.6890761" target="_blank" rel="noopener noreferrer">VISUALIZAR NO MAPA ↗</a>
+  </div>
+  <a class="location-link" href="https://www.google.com/maps/dir/?api=1&destination=-22.9323974,-43.6890761" target="_blank" rel="noopener noreferrer">ABRIR ROTA NO GOOGLE MAPS ↗</a>
+</section>
+
+<footer>
+  <div>OLIVEIRA BARBER · ATENDIMENTO COM HORA MARCADA</div>
+  <a class="admin-link" href="admin.html">⚙ Área do administrador</a>
+</footer>
+</div>
+
+<script>
+const DEFAULT_DATA = {
+  whatsapp: '5521969429363',
+  openingTime: '09:00',
+  closingTime: '20:00',
+  slotStep: 15,
+  plans: [
+    { tag: 'ESSENCIAL E COMPLETO', name: 'PLANO BÁSICO', price: 'R$ 110,00', description: '4 cortes · aproximadamente R$ 27,50 por visita' },
+    { tag: 'MAIS CUIDADO, MAIS ESTILO', name: 'PLANO TOP', price: 'R$ 130,00', description: '4 cortes + 2 barbas + sobrancelha' },
+    { tag: 'O MÁXIMO EM CUIDADO', name: 'PLANO VIP', price: 'R$ 140,00', description: '4 cortes + 4 barbas + sobrancelha' },
+    { tag: 'LIBERDADE TOTAL', name: 'PLANO MASTER', price: 'R$ 180,00', description: 'Cortes ilimitados' }
+  ],
+  services: [
+    { name: 'Corte Kids até 6 anos', price: 'R$ 50,00', duration: '30 min' },
+    { name: 'Corte a domicílio', price: 'Consultar', duration: '1 hora' },
+    { name: 'Nevou', price: 'R$ 65,00', duration: '1h 30min' },
+    { name: 'Acabamento', price: 'R$ 10,00', duration: '5 min' },
+    { name: 'Sobrancelha', price: 'R$ 10,00', duration: '5 min' },
+    { name: 'Barba', price: 'R$ 25,00', duration: '20 min' },
+    { name: 'Pigmentação', price: 'R$ 15,00', duration: '10 min' },
+    { name: 'Corte disfarçado', price: 'R$ 35,00', duration: '30 min' },
+    { name: 'Corte disfarçado navalhado', price: 'R$ 35,00', duration: '30 min' },
+    { name: 'Corte 1 pente', price: 'R$ 25,00', duration: '15 min' },
+    { name: 'Corte na tesoura', price: 'R$ 40,00', duration: '30 min' },
+    { name: 'Corte & Barba', price: 'R$ 60,00', duration: '30 min' },
+    { name: 'Corte máquina & tesoura', price: 'R$ 40,00', duration: '30 min' }
+  ]
+};
+
+let catalog = JSON.parse(JSON.stringify(DEFAULT_DATA));
+const state = { step: 1, mode: 'plan', planIndex: -1, services: [] };
+const $ = s => document.querySelector(s);
+const dateInput = $('#date');
+const timeSelect = $('#time');
+const phoneInput = $('#phone');
+const STORAGE_KEY = 'oliveiraBarberBookings_v1';
+
+const now = new Date();
+dateInput.min = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+
+function escapeHtml(s) {
+  return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function parseTimeToMinutes(hhmm, fallback) {
+  const m = String(hhmm || '').match(/^(\d{1,2}):(\d{2})$/);
+  if (!m) return fallback;
+  return Number(m[1]) * 60 + Number(m[2]);
+}
+
+function parsePriceNumber(text) {
+  const cleaned = String(text || '').replace(/[^\d,.-]/g, '').replace(/\.(?=\d{3})/g, '').replace(',', '.');
+  const val = Number(cleaned);
+  return Number.isFinite(val) && /\d/.test(cleaned) ? val : null;
+}
+
+function formatBRL(value) {
+  return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+}
+
+function formatBrazilianPhone(value) {
+  let digits = String(value || '').replace(/\D/g, '');
+  if (digits.startsWith('55') && (digits.length === 12 || digits.length === 13)) digits = digits.slice(2);
+  digits = digits.slice(0, 11);
+  if (!digits) return '';
+  if (digits.length <= 2) return '(' + digits;
+  const ddd = digits.slice(0, 2);
+  const number = digits.slice(2);
+  if (number.length <= 5) return '(' + ddd + ') ' + number;
+  return '(' + ddd + ') ' + number.slice(0, 5) + '-' + number.slice(5, 9);
+}
+
+phoneInput.addEventListener('input', () => {
+  phoneInput.value = formatBrazilianPhone(phoneInput.value);
+  phoneInput.setCustomValidity('');
+});
+
+phoneInput.addEventListener('blur', () => {
+  const digits = phoneInput.value.replace(/\D/g, '');
+  phoneInput.setCustomValidity(digits.length === 11 ? '' : 'Informe o DDD e os 9 dígitos do celular. Ex.: (21) 99999-9999.');
+});
+
+function readBookings() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
+  catch (e) { return []; }
+}
+
+function selectedDuration() {
+  if (state.mode === 'service' && state.services.length) {
+    return state.services.reduce((sum, i) => {
+      const item = catalog.services[i];
+      if (!item) return sum;
+      const t = String(item.duration || '');
+      const m = t.match(/(?:(\d+)\s*h(?:ora)?s?)?\s*(?:(\d+)\s*min)?/i);
+      const mins = m ? (Number(m[1] || 0) * 60 + Number(m[2] || 0)) : 30;
+      return sum + (mins || 30);
+    }, 0) || 30;
+  }
+  return 30;
+}
+
+function refreshTimes() {
+  const date = dateInput.value;
+  const bookings = readBookings();
+  const duration = selectedDuration();
+  const openingMinutes = parseTimeToMinutes(catalog.openingTime, 9 * 60);
+  const closingMinutes = parseTimeToMinutes(catalog.closingTime, 20 * 60);
+  const slotStep = Math.max(5, Number(catalog.slotStep) || 15);
+  const previous = timeSelect.value;
+
+  timeSelect.innerHTML = '<option value="">Selecione um horário</option>';
+  if (!date) {
+    $('#availabilityHint').textContent = 'Selecione uma data para consultar os horários registrados neste dispositivo.';
+    return;
+  }
+
+  let available = 0;
+  for (let start = openingMinutes; start + duration <= closingMinutes; start += slotStep) {
+    const hh = String(Math.floor(start / 60)).padStart(2, '0');
+    const mm = String(start % 60).padStart(2, '0');
+    const value = hh + ':' + mm;
+    const end = start + duration;
+    const conflict = bookings.some(b => b.date === date && start < Number(b.end) && end > Number(b.start));
+    const opt = document.createElement('option');
+    opt.value = value;
+    opt.textContent = value + (conflict ? ' — indisponível' : '');
+    opt.disabled = conflict;
+    timeSelect.appendChild(opt);
+    if (!conflict) available++;
+  }
+
+  if (previous && Array.from(timeSelect.options).some(o => o.value === previous && !o.disabled)) {
+    timeSelect.value = previous;
+  }
+  const openLabel = catalog.openingTime || '09:00';
+  const closeLabel = catalog.closingTime || '20:00';
+  $('#availabilityHint').textContent = `${available} horário(s) disponível(is) entre ${openLabel} e ${closeLabel}. A lista considera reservas salvas neste navegador.`;
+}
+
+dateInput.addEventListener('change', refreshTimes);
+timeSelect.addEventListener('focus', refreshTimes);
+
+function updateServiceHint() {
+  if (!state.services.length) {
+    $('#serviceHint').textContent = 'Nenhum serviço selecionado.';
+    return;
+  }
+  const selectedItems = state.services.map(i => catalog.services[i]).filter(Boolean);
+  let total = 0;
+  let hasConsult = false;
+  selectedItems.forEach(item => {
+    const num = parsePriceNumber(item.price);
+    if (num === null) hasConsult = true;
+    else total += num;
+  });
+  const names = selectedItems.map(x => x.name).join(', ');
+  const totalText = total > 0
+    ? ` · Total estimado: ${formatBRL(total)}${hasConsult ? ' (+ itens a consultar)' : ''}`
+    : (hasConsult ? ' · Valor a consultar' : '');
+  $('#serviceHint').textContent = `Selecionados: ${names}${totalText}`;
+}
+
+function renderCatalog() {
+  const plansGrid = $('#plansGrid');
+  plansGrid.innerHTML = '';
+  (catalog.plans || []).forEach((plan, i) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'plan' + (state.planIndex === i ? ' selected' : '');
+    btn.innerHTML = `
+      <span class="tag">${escapeHtml(plan.tag)}</span>
+      <h3>${escapeHtml(plan.name)}</h3>
+      <div class="price">${escapeHtml(plan.price)}</div>
+      <p>${escapeHtml(plan.description)}</p>
+    `;
+    btn.addEventListener('click', () => {
+      state.planIndex = i;
+      document.querySelectorAll('.plan').forEach((p, idx) => p.classList.toggle('selected', idx === i));
+      $('#planHint').textContent = `Selecionado: ${plan.name} — ${plan.price}`;
+      $('#next1').disabled = false;
+    });
+    plansGrid.appendChild(btn);
+  });
+
+  const serviceGrid = $('#serviceGrid');
+  serviceGrid.innerHTML = '';
+  (catalog.services || []).forEach((svc, i) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    const isSel = state.services.includes(i);
+    btn.className = 'service' + (isSel ? ' selected' : '');
+    btn.innerHTML = `
+      <span class="check">${isSel ? '✓' : ''}</span>
+      <strong>${escapeHtml(svc.name)}</strong>
+      <small><span>${escapeHtml(svc.price)}</span><span>${escapeHtml(svc.duration)}</span></small>
+    `;
+    btn.addEventListener('click', () => {
+      const idx = state.services.indexOf(i);
+      if (idx >= 0) state.services.splice(idx, 1);
+      else state.services.push(i);
+      const selectedNow = state.services.includes(i);
+      btn.classList.toggle('selected', selectedNow);
+      btn.querySelector('.check').textContent = selectedNow ? '✓' : '';
+      updateServiceHint();
+      $('#next1').disabled = state.services.length === 0;
+    });
+    serviceGrid.appendChild(btn);
+  });
+}
+
+function setMode(mode) {
+  state.mode = mode;
+  state.planIndex = -1;
+  state.services = [];
+  document.querySelectorAll('.plan').forEach(b => b.classList.remove('selected'));
+  document.querySelectorAll('.service').forEach(b => {
+    b.classList.remove('selected');
+    b.querySelector('.check').textContent = '';
+  });
+  $('#plansArea').hidden = mode !== 'plan';
+  $('#servicesArea').hidden = mode !== 'service';
+  $('#choosePlans').classList.toggle('active', mode === 'plan');
+  $('#chooseServices').classList.toggle('active', mode === 'service');
+  $('#next1').disabled = true;
+  $('#planHint').textContent = 'Toque em um dos planos para selecioná-lo.';
+  $('#serviceHint').textContent = 'Nenhum serviço selecionado.';
+}
+
+$('#choosePlans').addEventListener('click', () => setMode('plan'));
+$('#chooseServices').addEventListener('click', () => setMode('service'));
+
+function showStep(n) {
+  state.step = n;
+  document.querySelectorAll('.stage').forEach((el, i) => el.hidden = i + 1 !== n);
+  [1, 2, 3].forEach(i => {
+    const el = $('#p' + i);
+    el.classList.toggle('active', i === n);
+    el.classList.toggle('done', i < n);
+    el.querySelector('.num').textContent = i < n ? '✓' : i;
+  });
+  if (n === 3) {
+    updateSummary();
+    refreshTimes();
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+$('#next1').addEventListener('click', () => {
+  if ((state.mode === 'plan' && state.planIndex >= 0) || (state.mode === 'service' && state.services.length)) {
+    showStep(2);
+  }
+});
+
+$('#next2').addEventListener('click', () => {
+  const name = $('#name');
+  const phone = $('#phone');
+  if (!name.value.trim()) { name.focus(); name.reportValidity(); return; }
+  const phoneDigits = phone.value.replace(/\D/g, '');
+  if (phoneDigits.length !== 11) {
+    phone.setCustomValidity('Informe o DDD e os 9 dígitos do celular. Ex.: (21) 99999-9999.');
+    phone.focus();
+    phone.reportValidity();
+    return;
+  }
+  phone.setCustomValidity('');
+  showStep(3);
+});
+
+document.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', () => showStep(Number(b.dataset.back))));
+
+function selectedPlanLabel() {
+  const p = catalog.plans[state.planIndex];
+  return p ? `${p.name} — ${p.price}` : '';
+}
+
+function updateSummary() {
+  const name = $('#name').value.trim() || '—';
+  const choice = state.mode === 'plan'
+    ? '<strong>Plano:</strong> ' + escapeHtml(selectedPlanLabel())
+    : '<strong>Serviços:</strong> ' + state.services.map(i => {
+        const s = catalog.services[i];
+        return escapeHtml(`${s.name} — ${s.price}`);
+      }).join(', ');
+  $('#summary').innerHTML = choice + '<br><strong>Cliente:</strong> ' + escapeHtml(name) + '<br><strong>Contato:</strong> ' + escapeHtml($('#phone').value.trim());
+}
+
+$('#booking').addEventListener('submit', e => {
+  e.preventDefault();
+  if (!dateInput.value || !$('#time').value) {
+    dateInput.reportValidity();
+    $('#time').reportValidity();
+    return;
+  }
+  const d = {
+    name: $('#name').value.trim(),
+    phone: $('#phone').value.trim(),
+    email: $('#email').value.trim(),
+    date: dateInput.value,
+    time: $('#time').value,
+    message: $('#message').value.trim()
+  };
+  const start = Number(d.time.slice(0, 2)) * 60 + Number(d.time.slice(3, 5));
+  const end = start + selectedDuration();
+  const bookings = readBookings();
+  const conflict = bookings.some(b => b.date === d.date && start < Number(b.end) && end > Number(b.start));
+  if (conflict) {
+    $('#result').style.display = 'block';
+    $('#result').textContent = 'Esse horário acabou de ficar indisponível. Escolha outro horário.';
+    refreshTimes();
+    return;
+  }
+  bookings.push({ date: d.date, time: d.time, start, end, name: d.name, createdAt: new Date().toISOString() });
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(bookings));
+  } catch (err) {
+    $('#result').style.display = 'block';
+    $('#result').textContent = 'Não foi possível registrar o horário neste navegador. Tente novamente.';
+    return;
+  }
+  refreshTimes();
+
+  const serviceLabel = state.mode === 'plan'
+    ? selectedPlanLabel()
+    : state.services.map(i => `${catalog.services[i].name} (${catalog.services[i].price})`).join(', ');
+  const [year, month, day] = d.date.split('-');
+  const formattedDate = `${day}/${month}/${year}`;
+  const lines = [
+    '\u{1F525} *OLIVEIRA BARBER | AGENDAMENTO*',
+    '',
+    'Fala! Gostaria de reservar meu horário.',
+    '',
+    `\u{1F464} Nome: ${d.name}`,
+    `\u{1F4F1} WhatsApp: ${d.phone}`,
+    `\u2702\uFE0F Serviço: ${serviceLabel}`,
+    `\u{1F4C6} Data: ${formattedDate}`,
+    `\u23F0 Horário desejado: ${d.time}`
+  ];
+  if (d.email) lines.push(`\u2709\uFE0F E-mail: ${d.email}`);
+  if (d.message) lines.push(`\u{1F4DD} Observações: ${d.message}`);
+  lines.push('', 'Fico no aguardo da confirmação. \u{1F488}');
+
+  const whatsappNumber = String(catalog.whatsapp || DEFAULT_DATA.whatsapp).replace(/\D/g, '');
+  const url = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(lines.join('\n'))}`;
+  $('#result').style.display = 'block';
+  $('#result').textContent = 'Abrindo o WhatsApp para você revisar e enviar sua solicitação.';
+  window.open(url, '_blank', 'noopener');
+});
+
+async function loadCatalog() {
+  renderCatalog();
+  try {
+    const res = await fetch('dados.json?v=' + Date.now(), { cache: 'no-store' });
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data && Array.isArray(data.plans) && Array.isArray(data.services)) {
+      catalog = { ...DEFAULT_DATA, ...data };
+      renderCatalog();
+    }
+  } catch (err) {
+    // Mantém DEFAULT_DATA como fallback (ex.: abertura direta via file://)
+  }
+}
+
+loadCatalog();
+</script>
+</body>
+</html>

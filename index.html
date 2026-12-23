@@ -283,6 +283,7 @@ footer{text-align:center;color:#777;font-size:11px;margin-top:26px;letter-spacin
       <div class="actions">
         <button type="submit" class="action primary" id="planBookSubmit">CONFIRMAR CORTE NO CALENDÁRIO</button>
       </div>
+      <p class="hint">Precisa mudar o dia? Você pode <strong>desmarcar</strong> qualquer corte na lista <strong>Meus Agendamentos</strong> abaixo e o crédito volta automaticamente para o seu plano.</p>
       <div class="msg" id="planBookMsg"></div>
     </form>
   </div>
@@ -352,6 +353,7 @@ footer{text-align:center;color:#777;font-size:11px;margin-top:26px;letter-spacin
     </div>
     <div class="adm-tabs">
       <button type="button" class="nav-btn active" data-adm-tab="shop">🏪 Abrir / Fechar Loja</button>
+      <button type="button" class="nav-btn" data-adm-tab="clients" id="admClientsTabBtn">👥 Clientes (0)</button>
       <button type="button" class="nav-btn" data-adm-tab="subs">💳 Pagamentos e Planos</button>
       <button type="button" class="nav-btn" data-adm-tab="appts">📅 Agenda de Cortes</button>
       <button type="button" class="nav-btn" data-adm-tab="finance">📊 Ganhos Semanais</button>
@@ -378,7 +380,7 @@ footer{text-align:center;color:#777;font-size:11px;margin-top:26px;letter-spacin
         </div>
         <div class="field">
           <label for="admWhatsapp">WhatsApp da barbearia (55 + DDD + número)</label>
-          <input id="admWhatsapp" inputmode="numeric" placeholder="5521969429363">
+          <input id="admWhatsapp" inputmode="numeric" placeholder="5521985057443">
         </div>
         <div class="field">
           <label for="admOpenTime">Horário de abertura</label>
@@ -397,6 +399,66 @@ footer{text-align:center;color:#777;font-size:11px;margin-top:26px;letter-spacin
         <button type="button" class="action primary" id="admSaveShopBtn">SALVAR CONFIGURAÇÕES DA LOJA</button>
       </div>
       <div class="msg" id="admShopMsg"></div>
+    </div>
+
+    <!-- Sub-aba: Clientes (Cadastro pelo ADM + Contagem e Lista) -->
+    <div id="admTabClients" hidden>
+      <div class="kpi-grid" style="grid-template-columns:repeat(3,1fr)">
+        <div class="kpi-card total">
+          <div class="kpi-title">Clientes Cadastrados</div>
+          <div class="kpi-val" id="kpiClientsTotal">0</div>
+          <div class="kpi-sub">contas no site</div>
+        </div>
+        <div class="kpi-card services">
+          <div class="kpi-title">Com Plano Ativo</div>
+          <div class="kpi-val" id="kpiClientsActivePlan">0</div>
+          <div class="kpi-sub">liberados para agendar</div>
+        </div>
+        <div class="kpi-card plans">
+          <div class="kpi-title">Aguardando Pagamento</div>
+          <div class="kpi-val" id="kpiClientsPendingPlan" style="color:var(--warn)">0</div>
+          <div class="kpi-sub">planos pendentes</div>
+        </div>
+      </div>
+
+      <div class="list-card" style="border-color:#6a5424;margin-bottom:16px">
+        <h3>+ Cadastrar novo cliente</h3>
+        <p class="intro" style="margin-bottom:12px">Cadastre um cliente pelo número de WhatsApp e defina uma senha para ele acessar o site. Você já pode ativar um plano pago na mesma hora, se desejar.</p>
+        <form id="admCreateClientForm">
+          <div class="field-grid">
+            <div class="field">
+              <label for="admNewName">Nome completo do cliente</label>
+              <input id="admNewName" placeholder="Ex.: João Silva" required>
+            </div>
+            <div class="field">
+              <label for="admNewPhone">WhatsApp (com DDD)</label>
+              <input id="admNewPhone" type="tel" inputmode="numeric" maxlength="15" placeholder="(21) 99999-9999" required>
+            </div>
+            <div class="field">
+              <label for="admNewPass">Senha de acesso (mín. 6 caracteres)</label>
+              <div class="pass-wrap">
+                <input id="admNewPass" type="password" minlength="6" placeholder="Crie uma senha para o cliente" required>
+                <button type="button" class="toggle-pass" data-toggle-pass="admNewPass" aria-label="Mostrar senha">👁</button>
+              </div>
+            </div>
+            <div class="field">
+              <label for="admNewPlan">Ativar plano pago já no cadastro? (opcional)</label>
+              <select id="admNewPlan"><option value="">Sem plano por enquanto</option></select>
+            </div>
+          </div>
+          <button type="submit" class="action primary" id="admCreateClientBtn" style="width:100%">CADASTRAR CLIENTE</button>
+        </form>
+        <div class="msg" id="admClientsMsg"></div>
+        <div id="admNewClientWaWrap" hidden style="margin-top:10px">
+          <a class="action green-btn" id="admNewClientWaLink" href="#" target="_blank" rel="noopener noreferrer" style="width:100%">ENVIAR DADOS DE ACESSO NO WHATSAPP DO CLIENTE ↗</a>
+        </div>
+      </div>
+
+      <div class="field" style="margin-bottom:12px">
+        <label for="admClientSearch">Buscar cliente cadastrado</label>
+        <input id="admClientSearch" placeholder="Digite o nome ou número de WhatsApp...">
+      </div>
+      <div id="admClientsList"></div>
     </div>
 
     <!-- Sub-aba: Pagamentos e Planos de Clientes -->
@@ -582,6 +644,19 @@ const sb = window.supabase.createClient(
   window.OLIVEIRA_SUPABASE.publishableKey
 );
 
+const sbClientCreator = window.supabase.createClient(
+  window.OLIVEIRA_SUPABASE.url,
+  window.OLIVEIRA_SUPABASE.publishableKey,
+  {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+      detectSessionInUrl: false,
+      storageKey: 'oliveira-adm-creator-ephemeral'
+    }
+  }
+);
+
 const $ = s => document.querySelector(s);
 const state = {
   user: null,
@@ -589,7 +664,7 @@ const state = {
   settings: {
     shop_open: true,
     closed_message: 'Estamos fechados no momento. Voltamos em breve!',
-    whatsapp: '5521969429363',
+    whatsapp: '5521985057443',
     pix_key: '',
     opening_time: '09:00',
     closing_time: '20:00',
@@ -691,6 +766,7 @@ function displayContact(prof) {
 }
 
 $('#signupPhone').addEventListener('input', e => { e.target.value = formatPhone(e.target.value); });
+$('#admNewPhone').addEventListener('input', e => { e.target.value = formatPhone(e.target.value); });
 $('#loginPhone').addEventListener('input', e => {
   if (!e.target.value.includes('@')) e.target.value = formatPhone(e.target.value);
 });
@@ -911,7 +987,7 @@ function renderShopStatusUI() {
   const showClosedBanner = !isOpen && state.view !== 'admin' && state.view !== 'auth';
   $('#closedBanner').hidden = !showClosedBanner;
   $('#closedMessageText').textContent = state.settings.closed_message || 'Estamos fechados no momento. Voltamos em breve!';
-  const waNum = String(state.settings.whatsapp || '5521969429363').replace(/\D/g, '');
+  const waNum = String(state.settings.whatsapp || '5521985057443').replace(/\D/g, '');
   $('#closedWaLink').href = `https://wa.me/${waNum}?text=${encodeURIComponent('Olá! Vi que a Oliveira Barber está fechada no momento e gostaria de mais informações.')}`;
 }
 
@@ -1088,7 +1164,7 @@ function renderClientArea() {
   const activeSub = getActiveSub();
   const pendingSub = state.clientSubscriptions.find(s => s.status === 'pending_payment');
   const latestSub = activeSub || pendingSub || state.clientSubscriptions[0];
-  const waNum = String(state.settings.whatsapp || '5521969429363').replace(/\D/g, '');
+  const waNum = String(state.settings.whatsapp || '5521985057443').replace(/\D/g, '');
   const clientName = (state.profile && state.profile.full_name) || displayContact(state.profile);
 
   if (!latestSub) {
@@ -1171,15 +1247,15 @@ function renderClientArea() {
           <div><strong>${esc(formatDateBR(a.appointment_date))} às ${esc(a.appointment_time)}</strong></div>
           <div class="list-meta">${esc(a.service_label)}${a.notes ? '<br>Obs.: ' + esc(a.notes) : ''}</div>
         </div>
-        ${a.status === 'scheduled' ? `<button type="button" class="mini-btn danger" data-cancel-app="${esc(a.id)}">Cancelar</button>` : ''}
+        ${a.status === 'scheduled' ? `<button type="button" class="mini-btn danger" data-cancel-app="${esc(a.id)}">Desmarcar corte</button>` : ''}
       </div>
     `;
     const cancelBtn = card.querySelector('[data-cancel-app]');
     if (cancelBtn) {
       cancelBtn.addEventListener('click', async () => {
-        if (!confirm('Deseja cancelar este agendamento?')) return;
+        if (!confirm('Deseja desmarcar este corte? Se for do seu plano, o crédito volta automaticamente.')) return;
         const { error } = await sb.from('appointments').update({ status: 'cancelled' }).eq('id', a.id);
-        if (error) alert('Erro ao cancelar: ' + error.message);
+        if (error) alert('Erro ao desmarcar: ' + error.message);
         else loadClientData();
       });
     }
@@ -1279,6 +1355,7 @@ document.querySelectorAll('[data-adm-tab]').forEach(btn => {
     state.admTab = btn.dataset.admTab;
     document.querySelectorAll('[data-adm-tab]').forEach(b => b.classList.toggle('active', b === btn));
     $('#admTabShop').hidden = state.admTab !== 'shop';
+    $('#admTabClients').hidden = state.admTab !== 'clients';
     $('#admTabSubs').hidden = state.admTab !== 'subs';
     $('#admTabAppts').hidden = state.admTab !== 'appts';
     $('#admTabFinance').hidden = state.admTab !== 'finance';
@@ -1305,6 +1382,7 @@ async function loadAdminData() {
   state.deletedPlanIds = [];
   state.deletedServiceIds = [];
   renderAdminShop();
+  renderAdminClients();
   renderAdminSubs();
   renderAdminAppts();
   renderWeeklyFinance();
@@ -1359,7 +1437,7 @@ $('#admSaveShopBtn').addEventListener('click', async () => {
     .update({
       closed_message: $('#admClosedMsg').value.trim() || 'Estamos fechados no momento. Voltamos em breve!',
       pix_key: $('#admPixKey').value.trim(),
-      whatsapp: $('#admWhatsapp').value.replace(/\D/g, '') || '5521969429363',
+      whatsapp: $('#admWhatsapp').value.replace(/\D/g, '') || '5521985057443',
       opening_time: $('#admOpenTime').value || '09:00',
       closing_time: $('#admCloseTime').value || '20:00',
       slot_step: Math.max(5, Number($('#admSlotStep').value) || 15),
@@ -1380,6 +1458,186 @@ $('#admSaveShopBtn').addEventListener('click', async () => {
 function profileById(uid) {
   return state.adminProfiles.find(p => p.id === uid) || { full_name: 'Cliente', email: '', phone: '' };
 }
+
+function renderAdminClients() {
+  const clientsOnly = state.adminProfiles.filter(p => p.role !== 'admin');
+  const now = Date.now();
+  const activeUserIds = new Set(
+    state.adminSubs
+      .filter(s => s.status === 'active' && (!s.expires_at || new Date(s.expires_at).getTime() > now))
+      .map(s => s.user_id)
+  );
+  const pendingUserIds = new Set(
+    state.adminSubs
+      .filter(s => s.status === 'pending_payment')
+      .map(s => s.user_id)
+  );
+
+  $('#admClientsTabBtn').textContent = `👥 Clientes (${clientsOnly.length})`;
+  $('#kpiClientsTotal').textContent = String(clientsOnly.length);
+  $('#kpiClientsActivePlan').textContent = String(clientsOnly.filter(c => activeUserIds.has(c.id)).length);
+  $('#kpiClientsPendingPlan').textContent = String(clientsOnly.filter(c => pendingUserIds.has(c.id) && !activeUserIds.has(c.id)).length);
+
+  const planSel = $('#admNewPlan');
+  const prevVal = planSel.value;
+  planSel.innerHTML = '<option value="">Sem plano por enquanto</option>';
+  state.plans.forEach(pl => {
+    const opt = document.createElement('option');
+    opt.value = pl.id;
+    opt.textContent = `${pl.name} — ${pl.price} (já ativar como pago)`;
+    planSel.appendChild(opt);
+  });
+  if (prevVal) planSel.value = prevVal;
+
+  const q = ($('#admClientSearch').value || '').trim().toLowerCase();
+  const filtered = clientsOnly.filter(c => {
+    if (!q) return true;
+    return (c.full_name || '').toLowerCase().includes(q)
+      || (c.phone || '').toLowerCase().includes(q)
+      || (c.phone || '').replace(/\D/g, '').includes(q.replace(/\D/g, '') || '___');
+  });
+
+  const list = $('#admClientsList');
+  if (!filtered.length) {
+    list.innerHTML = clientsOnly.length
+      ? '<p class="hint">Nenhum cliente encontrado com essa busca.</p>'
+      : '<p class="hint">Nenhum cliente cadastrado ainda. Use o formulário acima ou compartilhe o link do site!</p>';
+    return;
+  }
+
+  list.innerHTML = '';
+  filtered.forEach(c => {
+    const subs = state.adminSubs.filter(s => s.user_id === c.id);
+    const activeSub = subs.find(s => s.status === 'active' && (!s.expires_at || new Date(s.expires_at).getTime() > now));
+    const pendingSub = subs.find(s => s.status === 'pending_payment');
+    const apptsCount = state.adminAppts.filter(a => a.user_id === c.id && a.status !== 'cancelled').length;
+    const phoneDigits = String(c.phone || '').replace(/\D/g, '');
+    const waHref = phoneDigits.length >= 10
+      ? `https://wa.me/${phoneDigits.startsWith('55') ? phoneDigits : '55' + phoneDigits}`
+      : '';
+
+    let planBadge = '<span class="status-tag expired">Sem plano</span>';
+    let planDetail = '';
+    if (activeSub) {
+      const cuts = activeSub.cuts_limit === null ? `Ilimitado (${activeSub.cuts_used} usados)` : `${activeSub.cuts_used}/${activeSub.cuts_limit} cortes`;
+      planBadge = '<span class="status-tag active">✅ Plano ativo</span>';
+      planDetail = `Plano: ${esc(activeSub.plan_name)} (${esc(cuts)})`;
+    } else if (pendingSub) {
+      planBadge = '<span class="status-tag pending">⏳ Aguardando pagamento</span>';
+      planDetail = `Solicitou: ${esc(pendingSub.plan_name)}`;
+    }
+
+    const card = document.createElement('div');
+    card.className = 'list-card';
+    card.innerHTML = `
+      <div class="list-row">
+        <div>
+          ${planBadge}
+          <div><strong>${esc(c.full_name || 'Cliente')}</strong></div>
+          <div class="list-meta">
+            WhatsApp: ${esc(displayContact(c))} · Cadastro: ${esc(formatDateBR(c.created_at))}<br>
+            ${planDetail ? planDetail + ' · ' : ''}Agendamentos: ${apptsCount}
+          </div>
+        </div>
+        <div class="nav-btns">
+          ${waHref ? `<a class="mini-btn ok" href="${waHref}" target="_blank" rel="noopener noreferrer" style="text-decoration:none">WhatsApp ↗</a>` : ''}
+        </div>
+      </div>
+    `;
+    list.appendChild(card);
+  });
+}
+
+$('#admClientSearch').addEventListener('input', renderAdminClients);
+
+$('#admCreateClientForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  clearMsg('#admClientsMsg');
+  $('#admNewClientWaWrap').hidden = true;
+
+  const fullName = $('#admNewName').value.trim();
+  const rawPhone = $('#admNewPhone').value.trim();
+  const password = $('#admNewPass').value;
+  const planId = $('#admNewPlan').value;
+  const authEmail = phoneToAuthEmail(rawPhone);
+  if (!authEmail) {
+    showMsg('#admClientsMsg', 'err', 'Informe o WhatsApp do cliente com DDD. Ex.: (21) 99999-9999.');
+    return;
+  }
+
+  const btn = $('#admCreateClientBtn');
+  btn.disabled = true;
+  try {
+    const formattedPhone = formatPhone(rawPhone);
+    const { data, error } = await sbClientCreator.auth.signUp({
+      email: authEmail,
+      password,
+      options: {
+        data: {
+          full_name: fullName,
+          phone: formattedPhone
+        }
+      }
+    });
+    if (error) throw error;
+    const newUserId = data?.user?.id;
+    await sbClientCreator.auth.signOut().catch(() => {});
+
+    let planMsg = '';
+    if (planId && newUserId) {
+      const plan = state.plans.find(p => p.id === planId);
+      if (plan) {
+        const exp = new Date(Date.now() + 30 * 86400000).toISOString();
+        const { error: subErr } = await sb.from('subscriptions').insert({
+          user_id: newUserId,
+          plan_id: plan.id,
+          plan_name: plan.name,
+          plan_price: plan.price,
+          amount_cents: parseMoneyToCents(plan.price),
+          cuts_limit: plan.monthly_cuts,
+          cuts_used: 0,
+          status: 'active',
+          paid_at: new Date().toISOString(),
+          expires_at: exp
+        });
+        if (subErr) throw subErr;
+        planMsg = ` e plano ${plan.name} ativado por 30 dias`;
+      }
+    }
+
+    const digits = formattedPhone.replace(/\D/g, '');
+    const waTo = digits.startsWith('55') ? digits : '55' + digits;
+    const siteUrl = location.origin + location.pathname;
+    const inviteText = [
+      `Olá ${fullName}! Seu cadastro na *Oliveira Barber* já está pronto 💈`,
+      '',
+      `🔗 Acesse: ${siteUrl}`,
+      `📱 WhatsApp de login: ${formattedPhone}`,
+      `🔑 Senha: ${password}`,
+      planMsg ? '✅ Seu plano já está ativo! É só entrar e marcar seu corte.' : '',
+      '',
+      'Qualquer dúvida estamos à disposição!'
+    ].filter(Boolean).join('\n');
+    $('#admNewClientWaLink').href = `https://wa.me/${waTo}?text=${encodeURIComponent(inviteText)}`;
+    $('#admNewClientWaWrap').hidden = false;
+
+    const needsConfirmNote = !data?.session
+      ? ' (Lembre-se de desmarcar "Confirm email" no Supabase Auth para que o cliente entre imediatamente pelo número.)'
+      : '';
+    showMsg('#admClientsMsg', 'ok', `Cliente ${fullName} cadastrado com sucesso${planMsg}!${needsConfirmNote}`);
+    $('#admCreateClientForm').reset();
+    await loadAdminData();
+  } catch (err) {
+    const msg = String(err.message || '');
+    if (/already registered/i.test(msg)) {
+      showMsg('#admClientsMsg', 'err', 'Já existe um cliente cadastrado com esse número de WhatsApp.');
+    } else {
+      showMsg('#admClientsMsg', 'err', 'Não foi possível cadastrar o cliente: ' + msg);
+    }
+  } finally {
+    btn.disabled = false;
+  }
+});
 
 function renderAdminSubs() {
   const clientSel = $('#admAssignClient');

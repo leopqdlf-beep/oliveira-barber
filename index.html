@@ -771,8 +771,30 @@ function crc16Ccitt(payload) {
   return crc.toString(16).toUpperCase().padStart(4, '0');
 }
 
+function sanitizePixKeyForBrcode(rawKey) {
+  const k = String(rawKey || '').trim();
+  if (!k) return '';
+  // Se nao tem letras nem @ (provavel CPF/CNPJ ou telefone)
+  if (!/[a-zA-Z@]/.test(k)) {
+    const digits = k.replace(/\D/g, '');
+    // CNPJ (14 digitos) ou CPF (11 digitos sem +)
+    if (digits.length === 14) return digits;
+    if (digits.length === 11 && !k.startsWith('+')) return digits;
+  }
+  return k;
+}
+
+function formatPixKeyDisplay(rawKey) {
+  const k = String(rawKey || '').trim();
+  if (!/[a-zA-Z@]/.test(k)) {
+    const d = k.replace(/\D/g, '');
+    if (d.length === 14) return `${d.slice(0,2)}.${d.slice(2,5)}.${d.slice(5,8)}/${d.slice(8,12)}-${d.slice(12)}`;
+  }
+  return k;
+}
+
 function buildPixPayload(pixKey, receiverName, amountCents) {
-  const key = String(pixKey || '').trim();
+  const key = sanitizePixKeyForBrcode(pixKey);
   if (!key) return '';
   const merchantAcc = tlv('00', 'br.gov.bcb.pix') + tlv('01', key);
   let body = tlv('00', '01')
@@ -791,24 +813,27 @@ function buildPixPayload(pixKey, receiverName, amountCents) {
 }
 
 function renderPaymentWidget(container, opts) {
-  const method = opts.method || 'pix';
-  const pixKey = String(state.settings.pix_key || '').trim();
+  const pixKeyRaw = String(state.settings.pix_key || '').trim();
+  const pixKeyClean = sanitizePixKeyForBrcode(pixKeyRaw);
+  const pixKeyDisplay = formatPixKeyDisplay(pixKeyRaw);
   const pixName = String(state.settings.pix_name || 'Oliveira Barber').trim();
   const cardLink = String(state.settings.card_payment_link || '').trim();
-  const brCode = pixKey ? buildPixPayload(pixKey, pixName, opts.amountCents) : '';
+  const hasCard = Boolean(cardLink);
+  const method = hasCard ? (opts.method || 'pix') : 'pix';
+  const brCode = pixKeyClean ? buildPixPayload(pixKeyClean, pixName, opts.amountCents) : '';
 
   let detailHtml = '';
   if (method === 'pix') {
-    if (pixKey) {
+    if (pixKeyClean) {
       const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(brCode)}`;
       detailHtml = `
         <div class="pay-detail">
-          <div style="font-size:13px;color:#e5dcc8"><strong>Pagamento via Pix${opts.amountLabel ? ' — ' + esc(opts.amountLabel) : ''}</strong></div>
-          <div class="list-meta">Recebedor: <strong>${esc(pixName)}</strong> · Chave Pix: <span class="pix-code">${esc(pixKey)}</span></div>
+          <div style="font-size:13px;color:#e5dcc8"><strong>💠 Pagamento via Pix${opts.amountLabel ? ' — ' + esc(opts.amountLabel) : ''}</strong></div>
+          <div class="list-meta">Recebedor: <strong>${esc(pixName)}</strong> · Chave Pix: <span class="pix-code">${esc(pixKeyDisplay)}</span></div>
           <div class="pay-qr-wrap">
             <img class="pay-qr" src="${qrUrl}" alt="QR Code Pix" onerror="this.style.display='none'">
             <div style="flex:1;min-width:190px">
-              <div class="list-meta" style="margin-top:0">Escaneie o QR Code no app do seu banco ou copie o código Pix abaixo:</div>
+              <div class="list-meta" style="margin-top:0">Escaneie o QR Code no app do seu banco ou copie o código Pix abaixo (já com o valor exato):</div>
               <div class="pay-copy-row">
                 <button type="button" class="mini-btn ok" data-copy-brcode>📋 Copiar Pix Copia e Cola</button>
                 <button type="button" class="mini-btn" data-copy-key>Copiar chave Pix</button>
@@ -826,33 +851,28 @@ function renderPaymentWidget(container, opts) {
       `;
     }
   } else {
-    if (cardLink) {
-      detailHtml = `
-        <div class="pay-detail">
-          <div style="font-size:13px;color:#e5dcc8"><strong>💳 Pagamento no Cartão (Crédito ou Débito)${opts.amountLabel ? ' — ' + esc(opts.amountLabel) : ''}</strong></div>
-          <div class="list-meta">Clique no botão abaixo para realizar o pagamento seguro no cartão e depois envie o comprovante pelo WhatsApp.</div>
-          <div class="actions" style="margin-top:10px">
-            <a class="action green-btn" href="${esc(cardLink)}" target="_blank" rel="noopener noreferrer" style="flex:1">💳 PAGAR COM CARTÃO AGORA ↗</a>
-          </div>
+    detailHtml = `
+      <div class="pay-detail">
+        <div style="font-size:13px;color:#e5dcc8"><strong>💳 Pagamento no Cartão (Crédito ou Débito)${opts.amountLabel ? ' — ' + esc(opts.amountLabel) : ''}</strong></div>
+        <div class="list-meta">Clique no botão abaixo para realizar o pagamento seguro no cartão e depois envie a confirmação pelo WhatsApp.</div>
+        <div class="actions" style="margin-top:10px">
+          <a class="action green-btn" href="${esc(cardLink)}" target="_blank" rel="noopener noreferrer" style="flex:1">💳 PAGAR COM CARTÃO AGORA ↗</a>
         </div>
-      `;
-    } else {
-      detailHtml = `
-        <div class="pay-detail">
-          <div style="font-size:13px;color:var(--light)"><strong>💳 Pagamento no Cartão (Crédito ou Débito)${opts.amountLabel ? ' — ' + esc(opts.amountLabel) : ''}</strong></div>
-          <div class="list-meta">Você pode pagar via link de pagamento no cartão (solicite abaixo no WhatsApp) ou diretamente na maquininha da barbearia.</div>
-        </div>
-      `;
-    }
+      </div>
+    `;
   }
+
+  const methodsBar = hasCard ? `
+    <div class="pay-methods" role="group" aria-label="Forma de pagamento">
+      <button type="button" class="pay-method-btn ${method === 'pix' ? 'active' : ''}" data-pay-opt="pix">💠 PAGAR COM PIX</button>
+      <button type="button" class="pay-method-btn ${method === 'card' ? 'active' : ''}" data-pay-opt="card">💳 PAGAR COM CARTÃO</button>
+    </div>
+  ` : '';
 
   container.innerHTML = `
     <div class="pay-section">
-      <div class="pay-title">1. Escolha a forma de pagamento</div>
-      <div class="pay-methods" role="group" aria-label="Forma de pagamento">
-        <button type="button" class="pay-method-btn ${method === 'pix' ? 'active' : ''}" data-pay-opt="pix">💠 PAGAR COM PIX</button>
-        <button type="button" class="pay-method-btn ${method === 'card' ? 'active' : ''}" data-pay-opt="card">💳 PAGAR COM CARTÃO</button>
-      </div>
+      <div class="pay-title">1. Realize o pagamento pelo site</div>
+      ${methodsBar}
       ${detailHtml}
     </div>
   `;
@@ -873,7 +893,7 @@ function renderPaymentWidget(container, opts) {
   const copyKey = container.querySelector('[data-copy-key]');
   if (copyKey) {
     copyKey.addEventListener('click', () => {
-      navigator.clipboard?.writeText(pixKey);
+      navigator.clipboard?.writeText(pixKeyClean);
       copyKey.textContent = 'Chave copiada ✓';
     });
   }
@@ -1366,17 +1386,18 @@ function renderClientArea() {
     `;
     $('#planBookingPanel').hidden = state.settings.shop_open === false;
   } else if (pendingSub) {
-    const payLabel = state.payMethodPlan === 'card' ? 'Cartão' : 'Pix';
-    const waText = `Olá! Sou ${clientName} (${displayContact(state.profile)}). Escolhi o ${pendingSub.plan_name} (${pendingSub.plan_price}) no site da Oliveira Barber com pagamento via *${payLabel}* e estou enviando o comprovante para liberar meus cortes.`;
+    const hasCard = Boolean(String(state.settings.card_payment_link || '').trim());
+    const payLabel = (hasCard && state.payMethodPlan === 'card') ? 'Cartão' : 'Pix';
+    const waText = `Olá! Sou ${clientName} (${displayContact(state.profile)}). Realizei o pagamento do ${pendingSub.plan_name} (${pendingSub.plan_price}) via *${payLabel}* pelo site da Oliveira Barber e estou enviando a confirmação para liberar meus cortes.`;
     const subCents = pendingSub.amount_cents > 0 ? pendingSub.amount_cents : parseMoneyToCents(pendingSub.plan_price);
     area.innerHTML = `
       <div class="sub-box pending">
         <span class="status-tag pending">⏳ Aguardando confirmação do pagamento</span>
         <h3 style="font-size:19px;margin:4px 0 6px">${esc(pendingSub.plan_name)} — ${esc(pendingSub.plan_price)}</h3>
-        <p class="hint" style="margin:6px 0 10px;color:#e3d7be">Escolha abaixo se vai pagar via <strong>Pix</strong> ou <strong>Cartão</strong> e depois envie o comprovante no WhatsApp. Assim que o administrador confirmar, o calendário libera automaticamente para você marcar seus cortes!</p>
+        <p class="hint" style="margin:6px 0 10px;color:#e3d7be">Realize o pagamento direto abaixo pelo site e depois clique no botão para enviar a confirmação no WhatsApp. Assim que o administrador confirmar, o calendário libera automaticamente para você marcar seus cortes!</p>
         <div id="planPaymentMount"></div>
         <div class="actions" style="margin-top:14px">
-          <a class="action primary" id="planWaProofBtn" href="https://wa.me/${waNum}?text=${encodeURIComponent(waText)}" target="_blank" rel="noopener noreferrer">2. ENVIAR COMPROVANTE NO WHATSAPP ↗</a>
+          <a class="action primary" id="planWaProofBtn" href="https://wa.me/${waNum}?text=${encodeURIComponent(waText)}" target="_blank" rel="noopener noreferrer">2. ENVIAR CONFIRMAÇÃO NO WHATSAPP ↗</a>
         </div>
       </div>
     `;

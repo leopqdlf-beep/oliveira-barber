@@ -344,11 +344,11 @@ footer{text-align:center;color:#777;font-size:11px;margin-top:26px;letter-spacin
               <input id="svcBookNotes" placeholder="Alguma preferência?">
             </div>
           </div>
-          <div id="svcPaymentMount"></div>
           <div class="actions">
-            <button type="submit" class="action primary" id="svcBookSubmit">2. CONFIRMAR E ENVIAR COMPROVANTE NO WHATSAPP ↗</button>
+            <button type="submit" class="action primary" id="svcBookSubmit">💠 GERAR PIX PARA PAGAR E AGENDAR</button>
           </div>
           <div class="msg" id="svcBookMsg"></div>
+          <div id="svcPixCheckoutMount"></div>
         </form>
       </div>
     </div>
@@ -693,6 +693,10 @@ const state = {
   },
   payMethodPlan: 'pix',
   payMethodSvc: 'pix',
+  activePlanPix: null,
+  activeSvcPix: null,
+  lastConfirmedPlanWaUrl: '',
+  pixPollTimer: null,
   plans: [],
   services: [],
   selectedServiceIds: [],
@@ -771,131 +775,87 @@ function crc16Ccitt(payload) {
   return crc.toString(16).toUpperCase().padStart(4, '0');
 }
 
-function sanitizePixKeyForBrcode(rawKey) {
-  const k = String(rawKey || '').trim();
-  if (!k) return '';
-  // Se nao tem letras nem @ (provavel CPF/CNPJ ou telefone)
-  if (!/[a-zA-Z@]/.test(k)) {
-    const digits = k.replace(/\D/g, '');
-    // CNPJ (14 digitos) ou CPF (11 digitos sem +)
-    if (digits.length === 14) return digits;
-    if (digits.length === 11 && !k.startsWith('+')) return digits;
+function stopPixPolling() {
+  if (state.pixPollTimer) {
+    clearInterval(state.pixPollTimer);
+    state.pixPollTimer = null;
   }
-  return k;
 }
 
-function formatPixKeyDisplay(rawKey) {
-  const k = String(rawKey || '').trim();
-  if (!/[a-zA-Z@]/.test(k)) {
-    const d = k.replace(/\D/g, '');
-    if (d.length === 14) return `${d.slice(0,2)}.${d.slice(2,5)}.${d.slice(5,8)}/${d.slice(8,12)}-${d.slice(12)}`;
+async function callMercadoPagoPix(payload) {
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session?.access_token) {
+    throw new Error('Entre na sua conta para gerar ou verificar o Pix.');
   }
-  return k;
+  const res = await fetch(`${window.OLIVEIRA_SUPABASE.url}/functions/v1/mercadopago-pix`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${session.access_token}`,
+      'apikey': window.OLIVEIRA_SUPABASE.publishableKey
+    },
+    body: JSON.stringify(payload)
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const err = new Error(data.message || `Erro HTTP ${res.status}`);
+    err.code = data.error || '';
+    throw err;
+  }
+  return data;
 }
 
-function buildPixPayload(pixKey, receiverName, amountCents) {
-  const key = sanitizePixKeyForBrcode(pixKey);
-  if (!key) return '';
-  const merchantAcc = tlv('00', 'br.gov.bcb.pix') + tlv('01', key);
-  let body = tlv('00', '01')
-    + tlv('26', merchantAcc)
-    + tlv('52', '0000')
-    + tlv('53', '986');
-  if (amountCents > 0) {
-    body += tlv('54', (amountCents / 100).toFixed(2));
-  }
-  body += tlv('58', 'BR')
-    + tlv('59', normalizeAscii(receiverName || 'Oliveira Barber', 25))
-    + tlv('60', 'RIO DE JANEIRO')
-    + tlv('62', tlv('05', '***'))
-    + '6304';
-  return body + crc16Ccitt(body);
-}
-
-function renderPaymentWidget(container, opts) {
-  const pixKeyRaw = String(state.settings.pix_key || '').trim();
-  const pixKeyClean = sanitizePixKeyForBrcode(pixKeyRaw);
-  const pixKeyDisplay = formatPixKeyDisplay(pixKeyRaw);
-  const pixName = String(state.settings.pix_name || 'Oliveira Barber').trim();
-  const cardLink = String(state.settings.card_payment_link || '').trim();
-  const hasCard = Boolean(cardLink);
-  const method = hasCard ? (opts.method || 'pix') : 'pix';
-  const brCode = pixKeyClean ? buildPixPayload(pixKeyClean, pixName, opts.amountCents) : '';
-
-  let detailHtml = '';
-  if (method === 'pix') {
-    if (pixKeyClean) {
-      const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(brCode)}`;
-      detailHtml = `
-        <div class="pay-detail">
-          <div style="font-size:13px;color:#e5dcc8"><strong>💠 Pagamento via Pix${opts.amountLabel ? ' — ' + esc(opts.amountLabel) : ''}</strong></div>
-          <div class="list-meta">Recebedor: <strong>${esc(pixName)}</strong> · Chave Pix: <span class="pix-code">${esc(pixKeyDisplay)}</span></div>
-          <div class="pay-qr-wrap">
-            <img class="pay-qr" src="${qrUrl}" alt="QR Code Pix" onerror="this.style.display='none'">
-            <div style="flex:1;min-width:190px">
-              <div class="list-meta" style="margin-top:0">Escaneie o QR Code no app do seu banco ou copie o código Pix abaixo (já com o valor exato):</div>
-              <div class="pay-copy-row">
-                <button type="button" class="mini-btn ok" data-copy-brcode>📋 Copiar Pix Copia e Cola</button>
-                <button type="button" class="mini-btn" data-copy-key>Copiar chave Pix</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      `;
-    } else {
-      detailHtml = `
-        <div class="pay-detail">
-          <div style="font-size:13px;color:var(--light)"><strong>💠 Pagamento via Pix${opts.amountLabel ? ' — ' + esc(opts.amountLabel) : ''}</strong></div>
-          <div class="list-meta">A chave Pix ainda não foi cadastrada no painel. Clique no botão do WhatsApp abaixo para receber a chave Pix e enviar o comprovante.</div>
-        </div>
-      `;
-    }
-  } else {
-    detailHtml = `
-      <div class="pay-detail">
-        <div style="font-size:13px;color:#e5dcc8"><strong>💳 Pagamento no Cartão (Crédito ou Débito)${opts.amountLabel ? ' — ' + esc(opts.amountLabel) : ''}</strong></div>
-        <div class="list-meta">Clique no botão abaixo para realizar o pagamento seguro no cartão e depois envie a confirmação pelo WhatsApp.</div>
-        <div class="actions" style="margin-top:10px">
-          <a class="action green-btn" href="${esc(cardLink)}" target="_blank" rel="noopener noreferrer" style="flex:1">💳 PAGAR COM CARTÃO AGORA ↗</a>
+function renderDynamicPixBox(container, pixData, opts) {
+  // pixData: { payment_id, mp_payment_id, amount_cents, qr_code, qr_code_base64, status }
+  // opts: { title, onCheckNow, confirmedWaUrl }
+  if (pixData.status === 'approved') {
+    container.innerHTML = `
+      <div class="sub-box active" style="margin-top:14px;margin-bottom:0">
+        <span class="status-tag active">✅ Pagamento Pix aprovado</span>
+        <h3 style="margin:4px 0 6px">${esc(opts.title || 'Pagamento confirmado!')}</h3>
+        <div class="list-meta">Valor confirmado: <strong>${formatCentsBRL(pixData.amount_cents)}</strong> · Comprovante Mercado Pago #${esc(pixData.mp_payment_id)}</div>
+        <div class="actions" style="margin-top:12px">
+          <a class="action primary" href="${esc(opts.confirmedWaUrl)}" target="_blank" rel="noopener noreferrer">ENVIAR CONFIRMAÇÃO NO WHATSAPP ↗</a>
         </div>
       </div>
     `;
+    return;
   }
 
-  const methodsBar = hasCard ? `
-    <div class="pay-methods" role="group" aria-label="Forma de pagamento">
-      <button type="button" class="pay-method-btn ${method === 'pix' ? 'active' : ''}" data-pay-opt="pix">💠 PAGAR COM PIX</button>
-      <button type="button" class="pay-method-btn ${method === 'card' ? 'active' : ''}" data-pay-opt="card">💳 PAGAR COM CARTÃO</button>
-    </div>
-  ` : '';
+  const qrSrc = pixData.qr_code_base64
+    ? `data:image/png;base64,${pixData.qr_code_base64}`
+    : `https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=${encodeURIComponent(pixData.qr_code)}`;
 
   container.innerHTML = `
     <div class="pay-section">
-      <div class="pay-title">1. Realize o pagamento pelo site</div>
-      ${methodsBar}
-      ${detailHtml}
+      <div class="pay-title">💠 Pague com Pix (Mercado Pago) — ${formatCentsBRL(pixData.amount_cents)}</div>
+      <div class="pay-detail">
+        <div class="pay-qr-wrap" style="margin-top:0">
+          <img class="pay-qr" src="${qrSrc}" alt="QR Code Pix Mercado Pago">
+          <div style="flex:1;min-width:190px">
+            <div style="font-size:13px;color:#e5dcc8;margin-bottom:6px"><strong>Escaneie o QR Code ou copie o código Pix abaixo:</strong></div>
+            <div class="list-meta" style="margin-top:0">A confirmação e a liberação aparecem <strong>automaticamente</strong> nesta tela assim que o pagamento cair na conta.</div>
+            <div class="pay-copy-row">
+              <button type="button" class="mini-btn ok" data-copy-mp-pix>📋 Copiar Pix Copia e Cola</button>
+              <button type="button" class="mini-btn" data-check-mp-pix>↻ Já paguei, verificar agora</button>
+            </div>
+          </div>
+        </div>
+        <div class="msg info" style="display:block;margin-top:12px">⏳ Aguardando confirmação automática do pagamento Pix...</div>
+      </div>
     </div>
   `;
 
-  container.querySelectorAll('[data-pay-opt]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      if (opts.onMethodChange) opts.onMethodChange(btn.dataset.payOpt);
-    });
-  });
-
-  const copyBr = container.querySelector('[data-copy-brcode]');
-  if (copyBr) {
-    copyBr.addEventListener('click', () => {
-      navigator.clipboard?.writeText(brCode);
-      copyBr.textContent = 'Pix copiado ✓';
+  const copyBtn = container.querySelector('[data-copy-mp-pix]');
+  if (copyBtn) {
+    copyBtn.addEventListener('click', () => {
+      navigator.clipboard?.writeText(pixData.qr_code || '');
+      copyBtn.textContent = 'Pix copiado ✓';
     });
   }
-  const copyKey = container.querySelector('[data-copy-key]');
-  if (copyKey) {
-    copyKey.addEventListener('click', () => {
-      navigator.clipboard?.writeText(pixKeyClean);
-      copyKey.textContent = 'Chave copiada ✓';
-    });
+  const checkBtn = container.querySelector('[data-check-mp-pix]');
+  if (checkBtn && opts.onCheckNow) {
+    checkBtn.addEventListener('click', () => opts.onCheckNow(true));
   }
 }
 
@@ -1234,17 +1194,10 @@ function renderCatalog() {
     ? 'Selecionados: ' + chosen.map(s => `${s.name} (${s.price})`).join(', ') + (totalLabel ? ` · Total: ${totalLabel}` : '')
     : 'Nenhum serviço selecionado.';
   $('#avulsoFormWrap').hidden = chosen.length === 0 || state.settings.shop_open === false;
-  if (chosen.length > 0 && state.settings.shop_open !== false) {
-    renderPaymentWidget($('#svcPaymentMount'), {
-      amountCents: totalCents,
-      amountLabel: totalLabel,
-      itemTitle: chosen.map(s => s.name).join(', '),
-      method: state.payMethodSvc,
-      onMethodChange: m => {
-        state.payMethodSvc = m;
-        renderCatalog();
-      }
-    });
+  if (chosen.length > 0) {
+    $('#svcBookSubmit').textContent = totalCents > 0
+      ? `💠 GERAR PIX PARA PAGAR (${formatCentsBRL(totalCents)})`
+      : 'AGENDAR E COMBINAR VALOR NO WHATSAPP ↗';
   }
 }
 
@@ -1373,44 +1326,98 @@ function renderClientArea() {
     $('#goPlansBtn').addEventListener('click', () => setView('catalog'));
     $('#planBookingPanel').hidden = true;
   } else if (activeSub) {
+    stopPixPolling();
     const limitText = activeSub.cuts_limit === null
       ? `Cortes ilimitados · Já utilizados: ${activeSub.cuts_used}`
       : `Cortes usados: ${activeSub.cuts_used} de ${activeSub.cuts_limit} (restam ${Math.max(0, activeSub.cuts_limit - activeSub.cuts_used)})`;
     const expText = activeSub.expires_at ? `Válido até ${formatDateBR(activeSub.expires_at)}` : 'Sem data de expiração';
+    const waConfirmedBlock = state.lastConfirmedPlanWaUrl
+      ? `<div class="actions" style="margin-top:12px"><a class="action primary" href="${esc(state.lastConfirmedPlanWaUrl)}" target="_blank" rel="noopener noreferrer">ENVIAR CONFIRMAÇÃO NO WHATSAPP ↗</a></div>`
+      : '';
     area.innerHTML = `
       <div class="sub-box active">
         <span class="status-tag active">✅ Plano pago e ativo</span>
         <h3 style="font-size:19px;margin:4px 0 6px">${esc(activeSub.plan_name)} — ${esc(activeSub.plan_price)}</h3>
         <div class="list-meta">${esc(limitText)}<br>${esc(expText)}</div>
+        ${waConfirmedBlock}
       </div>
     `;
     $('#planBookingPanel').hidden = state.settings.shop_open === false;
   } else if (pendingSub) {
-    const hasCard = Boolean(String(state.settings.card_payment_link || '').trim());
-    const payLabel = (hasCard && state.payMethodPlan === 'card') ? 'Cartão' : 'Pix';
-    const waText = `Olá! Sou ${clientName} (${displayContact(state.profile)}). Realizei o pagamento do ${pendingSub.plan_name} (${pendingSub.plan_price}) via *${payLabel}* pelo site da Oliveira Barber e estou enviando a confirmação para liberar meus cortes.`;
-    const subCents = pendingSub.amount_cents > 0 ? pendingSub.amount_cents : parseMoneyToCents(pendingSub.plan_price);
+    const cardLink = String(state.settings.card_payment_link || '').trim();
+    const cardBtnHtml = cardLink
+      ? `<a class="action secondary" href="${esc(cardLink)}" target="_blank" rel="noopener noreferrer">💳 PAGAR NO CARTÃO ↗</a>`
+      : '';
     area.innerHTML = `
       <div class="sub-box pending">
-        <span class="status-tag pending">⏳ Aguardando confirmação do pagamento</span>
+        <span class="status-tag pending">⏳ Aguardando pagamento</span>
         <h3 style="font-size:19px;margin:4px 0 6px">${esc(pendingSub.plan_name)} — ${esc(pendingSub.plan_price)}</h3>
-        <p class="hint" style="margin:6px 0 10px;color:#e3d7be">Realize o pagamento direto abaixo pelo site e depois clique no botão para enviar a confirmação no WhatsApp. Assim que o administrador confirmar, o calendário libera automaticamente para você marcar seus cortes!</p>
-        <div id="planPaymentMount"></div>
-        <div class="actions" style="margin-top:14px">
-          <a class="action primary" id="planWaProofBtn" href="https://wa.me/${waNum}?text=${encodeURIComponent(waText)}" target="_blank" rel="noopener noreferrer">2. ENVIAR CONFIRMAÇÃO NO WHATSAPP ↗</a>
+        <p class="hint" style="margin:6px 0 12px;color:#e3d7be">Clique abaixo para gerar seu <strong>Pix do Mercado Pago</strong>. A confirmação e a liberação para marcar seus cortes só aparecem depois que o pagamento cair na conta.</p>
+        <div class="actions" id="genPlanPixActions">
+          <button type="button" class="action primary" id="genPlanPixBtn">💠 GERAR PIX PARA PAGAR (${esc(pendingSub.plan_price)})</button>
+          ${cardBtnHtml}
         </div>
+        <div class="msg" id="planPixMsg"></div>
+        <div id="planPaymentMount"></div>
       </div>
     `;
-    renderPaymentWidget($('#planPaymentMount'), {
-      amountCents: subCents,
-      amountLabel: pendingSub.plan_price,
-      itemTitle: pendingSub.plan_name,
-      method: state.payMethodPlan,
-      onMethodChange: m => {
-        state.payMethodPlan = m;
-        renderClientArea();
+
+    const checkPlanPayment = async (manual) => {
+      if (!state.activePlanPix) return;
+      try {
+        const res = await callMercadoPagoPix({ action: 'check', payment_id: state.activePlanPix.payment_id });
+        if (res.paid) {
+          stopPixPolling();
+          state.activePlanPix.status = 'approved';
+          const waText = `Olá! Sou ${clientName} (${displayContact(state.profile)}). Meu pagamento Pix do ${pendingSub.plan_name} (${pendingSub.plan_price}) foi confirmado pelo site (Mercado Pago #${res.mp_payment_id})!`;
+          state.lastConfirmedPlanWaUrl = `https://wa.me/${waNum}?text=${encodeURIComponent(waText)}`;
+          state.activePlanPix = null;
+          await loadClientData();
+        } else if (manual) {
+          showMsg('#planPixMsg', 'info', 'Pagamento ainda não confirmado pelo banco. Se você acabou de pagar, aguarde alguns segundos e clique novamente.');
+        }
+      } catch (err) {
+        if (manual) showMsg('#planPixMsg', 'err', err.message);
       }
-    });
+    };
+
+    const startPlanPixUI = (pixData) => {
+      state.activePlanPix = pixData;
+      const acts = $('#genPlanPixActions');
+      if (acts) acts.hidden = true;
+      renderDynamicPixBox($('#planPaymentMount'), pixData, {
+        title: `${pendingSub.plan_name} confirmado!`,
+        onCheckNow: checkPlanPayment
+      });
+      stopPixPolling();
+      state.pixPollTimer = setInterval(() => checkPlanPayment(false), 4500);
+    };
+
+    if (state.activePlanPix && state.activePlanPix.subscription_id === pendingSub.id && state.activePlanPix.status === 'pending') {
+      startPlanPixUI(state.activePlanPix);
+    }
+
+    const genBtn = $('#genPlanPixBtn');
+    if (genBtn) {
+      genBtn.addEventListener('click', async () => {
+        clearMsg('#planPixMsg');
+        genBtn.disabled = true;
+        genBtn.textContent = 'Gerando Pix no Mercado Pago...';
+        try {
+          const pixData = await callMercadoPagoPix({
+            action: 'create',
+            target_type: 'plan',
+            subscription_id: pendingSub.id
+          });
+          pixData.subscription_id = pendingSub.id;
+          startPlanPixUI(pixData);
+        } catch (err) {
+          showMsg('#planPixMsg', 'err', err.message);
+          genBtn.disabled = false;
+          genBtn.textContent = `💠 GERAR PIX PARA PAGAR (${pendingSub.plan_price})`;
+        }
+      });
+    }
     $('#planBookingPanel').hidden = true;
   } else {
     const stLabel = latestSub.status === 'active'
@@ -1524,45 +1531,93 @@ $('#serviceBookingForm').addEventListener('submit', async e => {
 
   const btn = $('#svcBookSubmit');
   btn.disabled = true;
+  const userNotes = $('#svcBookNotes').value.trim();
+  const waNum = String(state.settings.whatsapp || '5521985057443').replace(/\D/g, '');
+  const clientName = (state.profile && state.profile.full_name) || displayContact(state.profile);
+
   try {
-    const payLabel = state.payMethodSvc === 'card' ? 'Cartão' : 'Pix';
-    const userNotes = $('#svcBookNotes').value.trim();
-    const combinedNotes = `Pagamento: ${payLabel}${userNotes ? ' · ' + userNotes : ''}`;
-    const { error } = await sb.from('appointments').insert({
-      user_id: state.user.id,
-      booking_type: 'service',
-      service_label: label,
-      amount_cents: totalCents,
+    // Se for servico "Consultar" (valor 0), agenda e combina no WhatsApp
+    if (totalCents <= 0) {
+      const { error } = await sb.from('appointments').insert({
+        user_id: state.user.id,
+        booking_type: 'service',
+        service_label: label,
+        amount_cents: 0,
+        appointment_date: date,
+        appointment_time: time,
+        duration_minutes: totalDur,
+        notes: userNotes || 'Valor a combinar',
+        status: 'scheduled'
+      });
+      if (error) throw error;
+      const waLines = [
+        '\u{1F525} *OLIVEIRA BARBER | AGENDAMENTO AVULSO*',
+        '',
+        `\u{1F464} Cliente: ${clientName} (${displayContact(state.profile)})`,
+        `\u2702\uFE0F Serviços: ${label}`,
+        `\u{1F4C6} Data: ${formatDateBR(date)} às ${time}`,
+        userNotes ? `\u{1F4DD} Obs.: ${userNotes}` : '',
+        '',
+        'Gostaria de combinar o valor e confirmar meu horário! \u{1F488}'
+      ].filter(Boolean).join('\n');
+      window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(waLines)}`, '_blank', 'noopener');
+      state.selectedServiceIds = [];
+      $('#serviceBookingForm').reset();
+      renderCatalog();
+      setView('client');
+      return;
+    }
+
+    // Servico com valor fixo: gera Pix oficial no Mercado Pago e so libera confirmacao apos pagamento
+    const pixData = await callMercadoPagoPix({
+      action: 'create',
+      target_type: 'service',
+      service_ids: state.selectedServiceIds,
       appointment_date: date,
       appointment_time: time,
-      duration_minutes: totalDur,
-      notes: combinedNotes,
-      status: 'scheduled'
+      notes: userNotes
     });
-    if (error) throw error;
+    state.activeSvcPix = pixData;
 
-    const waNum = String(state.settings.whatsapp || '5521985057443').replace(/\D/g, '');
-    const clientName = (state.profile && state.profile.full_name) || displayContact(state.profile);
-    const waLines = [
-      '\u{1F525} *OLIVEIRA BARBER | AGENDAMENTO AVULSO*',
-      '',
-      `\u{1F464} Cliente: ${clientName} (${displayContact(state.profile)})`,
-      `\u2702\uFE0F Serviços: ${label}`,
-      totalCents > 0 ? `\u{1F4B0} Total: ${formatCentsBRL(totalCents)}` : '',
-      `\u{1F4B3} Forma de pagamento: ${payLabel}`,
-      `\u{1F4C6} Data: ${formatDateBR(date)} às ${time}`,
-      userNotes ? `\u{1F4DD} Obs.: ${userNotes}` : '',
-      '',
-      'Segue o comprovante / confirmação do meu horário! \u{1F488}'
-    ].filter(Boolean).join('\n');
-    window.open(`https://wa.me/${waNum}?text=${encodeURIComponent(waLines)}`, '_blank', 'noopener');
+    const checkSvcPayment = async (manual) => {
+      if (!state.activeSvcPix) return;
+      try {
+        const res = await callMercadoPagoPix({ action: 'check', payment_id: state.activeSvcPix.payment_id });
+        if (res.paid) {
+          stopPixPolling();
+          state.activeSvcPix.status = 'approved';
+          const waLines = [
+            '\u{1F525} *OLIVEIRA BARBER | AGENDAMENTO PAGO*',
+            '',
+            `\u{1F464} Cliente: ${clientName} (${displayContact(state.profile)})`,
+            `\u2702\uFE0F Serviços: ${label}`,
+            `\u{1F4B0} Valor pago via Pix: ${formatCentsBRL(res.amount_cents)} (Mercado Pago #${res.mp_payment_id})`,
+            `\u{1F4C6} Data: ${formatDateBR(date)} às ${time}`,
+            userNotes ? `\u{1F4DD} Obs.: ${userNotes}` : '',
+            '',
+            'Pagamento confirmado pelo site! \u{1F488}'
+          ].filter(Boolean).join('\n');
+          renderDynamicPixBox($('#svcPixCheckoutMount'), state.activeSvcPix, {
+            title: `Pagamento aprovado e horário confirmado (${formatDateBR(date)} às ${time})!`,
+            confirmedWaUrl: `https://wa.me/${waNum}?text=${encodeURIComponent(waLines)}`
+          });
+          showMsg('#svcBookMsg', 'ok', 'Pagamento Pix aprovado! Seu horário já foi registrado e você pode enviar a confirmação no WhatsApp abaixo.');
+        } else if (manual) {
+          showMsg('#svcBookMsg', 'info', 'Pagamento ainda não confirmado pelo banco. Se você acabou de pagar, aguarde alguns segundos e tente novamente.');
+        }
+      } catch (err) {
+        if (manual) showMsg('#svcBookMsg', 'err', err.message);
+      }
+    };
 
-    state.selectedServiceIds = [];
-    $('#serviceBookingForm').reset();
-    renderCatalog();
-    setView('client');
+    renderDynamicPixBox($('#svcPixCheckoutMount'), pixData, {
+      title: 'Pagamento aprovado!',
+      onCheckNow: checkSvcPayment
+    });
+    stopPixPolling();
+    state.pixPollTimer = setInterval(() => checkSvcPayment(false), 4500);
   } catch (err) {
-    showMsg('#svcBookMsg', 'err', 'Erro ao agendar serviço: ' + err.message);
+    showMsg('#svcBookMsg', 'err', 'Não foi possível gerar o Pix: ' + err.message);
   } finally {
     btn.disabled = false;
   }

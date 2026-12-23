@@ -144,7 +144,7 @@ footer{text-align:center;color:#777;font-size:11px;margin-top:26px;letter-spacin
 <body>
 <div class="wrap">
 <header>
-  <img class="logo" src="logo.webp" alt="Oliveira Barber">
+  <img class="logo" src="logo.png" alt="Oliveira Barber">
   <div class="kicker">Barbearia • Estilo • Tradição</div>
   <h1>OLIVEIRA BARBER</h1>
   <p class="sub">Cadastre-se, acompanhe seu plano assinado e agende seus cortes direto pelo site.</p>
@@ -161,7 +161,7 @@ footer{text-align:center;color:#777;font-size:11px;margin-top:26px;letter-spacin
 <!-- Tela de Login / Cadastro unificada (Clientes + ADM) -->
 <section class="auth-card" id="viewAuth" hidden>
   <div class="auth-banner">
-    <img class="logo" src="logo.webp" alt="Oliveira Barber">
+    <img class="logo" src="logo.png" alt="Oliveira Barber">
     <div class="kicker">Acesso Cliente e Administrador</div>
   </div>
   <div class="auth-body">
@@ -171,10 +171,10 @@ footer{text-align:center;color:#777;font-size:11px;margin-top:26px;letter-spacin
     </div>
 
     <form id="loginForm">
-      <p class="intro">Entre com seu e-mail e senha. O acesso de administrador é liberado automaticamente apenas para a conta autorizada.</p>
+      <p class="intro">Entre com seu número de WhatsApp e senha. O acesso de administrador é liberado automaticamente apenas para o número autorizado.</p>
       <div class="field">
-        <label for="loginEmail">E-mail</label>
-        <input id="loginEmail" type="email" autocomplete="email" placeholder="seu@email.com" required>
+        <label for="loginPhone">Número de WhatsApp (com DDD)</label>
+        <input id="loginPhone" type="tel" inputmode="numeric" maxlength="15" autocomplete="tel" placeholder="(21) 99999-9999" required>
       </div>
       <div class="field">
         <label for="loginPass">Senha</label>
@@ -190,18 +190,14 @@ footer{text-align:center;color:#777;font-size:11px;margin-top:26px;letter-spacin
     </form>
 
     <form id="signupForm" hidden>
-      <p class="intro">Crie sua conta de cliente para assinar um plano e agendar seus cortes.</p>
+      <p class="intro">Crie sua conta de cliente usando seu número de WhatsApp para assinar um plano e agendar seus cortes.</p>
       <div class="field">
         <label for="signupName">Nome completo</label>
         <input id="signupName" autocomplete="name" placeholder="Seu nome e sobrenome" required>
       </div>
       <div class="field">
-        <label for="signupPhone">WhatsApp</label>
-        <input id="signupPhone" type="tel" inputmode="numeric" maxlength="15" placeholder="(21) 99999-9999" required>
-      </div>
-      <div class="field">
-        <label for="signupEmail">E-mail</label>
-        <input id="signupEmail" type="email" autocomplete="email" placeholder="seu@email.com" required>
+        <label for="signupPhone">Número de WhatsApp (com DDD)</label>
+        <input id="signupPhone" type="tel" inputmode="numeric" maxlength="15" autocomplete="tel" placeholder="(21) 99999-9999" required>
       </div>
       <div class="field">
         <label for="signupPass">Crie uma senha (mín. 6 caracteres)</label>
@@ -393,12 +389,13 @@ footer{text-align:center;color:#777;font-size:11px;margin-top:26px;letter-spacin
           <label for="admFilterDate">Filtrar por data (opcional)</label>
           <input id="admFilterDate" type="date">
         </div>
-        <div class="field" style="display:flex;align-items:flex-end">
-          <button type="button" class="action secondary" id="admClearDateBtn" style="width:100%">Mostrar todas as datas</button>
+        <div class="field" style="display:flex;align-items:flex-end;gap:8px">
+          <button type="button" class="action secondary" id="admTodayBtn" style="flex:1">Hoje</button>
+          <button type="button" class="action secondary" id="admClearDateBtn" style="flex:2">Mostrar todas as datas</button>
         </div>
       </div>
+      <div class="msg" id="admApptsMsg" style="margin-top:0;margin-bottom:12px"></div>
       <div id="admApptsList"></div>
-      <div class="msg" id="admApptsMsg"></div>
     </div>
 
     <!-- Sub-aba: Precos -->
@@ -514,7 +511,26 @@ function formatPhone(v) {
   return `(${ddd}) ${num.slice(0, 5)}-${num.slice(5, 9)}`;
 }
 
+function phoneToAuthEmail(rawPhone) {
+  const txt = String(rawPhone || '').trim();
+  if (txt.includes('@')) return txt.toLowerCase();
+  let digits = txt.replace(/\D/g, '');
+  if (digits.startsWith('55') && (digits.length === 12 || digits.length === 13)) digits = digits.slice(2);
+  if (digits.length < 10 || digits.length > 11) return null;
+  return `55${digits}@cliente.oliveirabarber.app`;
+}
+
+function displayContact(prof) {
+  if (!prof) return '—';
+  if (prof.phone) return prof.phone;
+  if (prof.email && !prof.email.endsWith('@cliente.oliveirabarber.app')) return prof.email;
+  return '—';
+}
+
 $('#signupPhone').addEventListener('input', e => { e.target.value = formatPhone(e.target.value); });
+$('#loginPhone').addEventListener('input', e => {
+  if (!e.target.value.includes('@')) e.target.value = formatPhone(e.target.value);
+});
 
 document.querySelectorAll('[data-toggle-pass]').forEach(btn => {
   btn.addEventListener('click', () => {
@@ -616,11 +632,16 @@ $('#tabSignup').addEventListener('click', () => setAuthTab('signup'));
 $('#loginForm').addEventListener('submit', async e => {
   e.preventDefault();
   clearMsg('#loginMsg');
+  const authEmail = phoneToAuthEmail($('#loginPhone').value);
+  if (!authEmail) {
+    showMsg('#loginMsg', 'err', 'Digite seu número de WhatsApp com DDD. Ex.: (21) 99999-9999.');
+    return;
+  }
   const btn = $('#loginSubmit');
   btn.disabled = true;
   try {
     const { data, error } = await sb.auth.signInWithPassword({
-      email: $('#loginEmail').value.trim(),
+      email: authEmail,
       password: $('#loginPass').value
     });
     if (error) throw error;
@@ -629,9 +650,9 @@ $('#loginForm').addEventListener('submit', async e => {
   } catch (err) {
     const msg = String(err.message || '');
     if (/Email not confirmed/i.test(msg)) {
-      showMsg('#loginMsg', 'err', 'Seu e-mail ainda não foi confirmado. Abra seu e-mail e clique no link de confirmação enviado pelo sistema.');
+      showMsg('#loginMsg', 'err', 'Confirmação de e-mail está ativa no Supabase. Desative "Confirm email" em Authentication → Providers → Email no painel do Supabase para liberar o acesso por número.');
     } else if (/Invalid login credentials/i.test(msg)) {
-      showMsg('#loginMsg', 'err', 'E-mail ou senha incorretos. Se ainda não tem conta, clique em "CADASTRAR CLIENTE".');
+      showMsg('#loginMsg', 'err', 'Número ou senha incorretos. Se ainda não tem conta, clique em "CADASTRAR CLIENTE".');
     } else {
       showMsg('#loginMsg', 'err', 'Não foi possível entrar: ' + msg);
     }
@@ -643,8 +664,9 @@ $('#loginForm').addEventListener('submit', async e => {
 $('#signupForm').addEventListener('submit', async e => {
   e.preventDefault();
   clearMsg('#signupMsg');
-  const phoneDigits = $('#signupPhone').value.replace(/\D/g, '');
-  if (phoneDigits.length < 10) {
+  const rawPhone = $('#signupPhone').value.trim();
+  const authEmail = phoneToAuthEmail(rawPhone);
+  if (!authEmail) {
     showMsg('#signupMsg', 'err', 'Informe seu WhatsApp com DDD. Ex.: (21) 99999-9999.');
     return;
   }
@@ -652,13 +674,12 @@ $('#signupForm').addEventListener('submit', async e => {
   btn.disabled = true;
   try {
     const { data, error } = await sb.auth.signUp({
-      email: $('#signupEmail').value.trim(),
+      email: authEmail,
       password: $('#signupPass').value,
       options: {
-        emailRedirectTo: location.origin + location.pathname,
         data: {
           full_name: $('#signupName').value.trim(),
-          phone: $('#signupPhone').value.trim()
+          phone: formatPhone(rawPhone)
         }
       }
     });
@@ -667,11 +688,16 @@ $('#signupForm').addEventListener('submit', async e => {
       await hydrateSession(data.session);
       setView(isAdmin() ? 'admin' : 'client');
     } else {
-      showMsg('#signupMsg', 'ok', 'Conta criada! Confira seu e-mail para confirmar o cadastro e depois clique em ENTRAR.');
+      showMsg('#signupMsg', 'info', 'Conta criada, mas o Supabase ainda exige confirmação de e-mail. Peça ao administrador para desmarcar "Confirm email" no Supabase Auth para entrar direto pelo número.');
       $('#signupForm').reset();
     }
   } catch (err) {
-    showMsg('#signupMsg', 'err', 'Erro ao criar conta: ' + (err.message || 'tente novamente.'));
+    const msg = String(err.message || '');
+    if (/already registered/i.test(msg)) {
+      showMsg('#signupMsg', 'err', 'Este número já está cadastrado. Clique na aba ENTRAR para acessar sua conta.');
+    } else {
+      showMsg('#signupMsg', 'err', 'Erro ao criar conta: ' + (msg || 'tente novamente.'));
+    }
   } finally {
     btn.disabled = false;
   }
@@ -887,7 +913,7 @@ function renderClientArea() {
   const pendingSub = state.clientSubscriptions.find(s => s.status === 'pending_payment');
   const latestSub = activeSub || pendingSub || state.clientSubscriptions[0];
   const waNum = String(state.settings.whatsapp || '5521969429363').replace(/\D/g, '');
-  const clientName = (state.profile && state.profile.full_name) || state.user.email;
+  const clientName = (state.profile && state.profile.full_name) || displayContact(state.profile);
 
   if (!latestSub) {
     area.innerHTML = `
@@ -912,7 +938,7 @@ function renderClientArea() {
     `;
     $('#planBookingPanel').hidden = state.settings.shop_open === false;
   } else if (pendingSub) {
-    const waText = `Olá! Sou ${clientName} (${state.user.email}). Acabei de solicitar o ${pendingSub.plan_name} (${pendingSub.plan_price}) no site da Oliveira Barber e estou enviando o comprovante de pagamento para liberar meus cortes.`;
+    const waText = `Olá! Sou ${clientName} (${displayContact(state.profile)}). Acabei de solicitar o ${pendingSub.plan_name} (${pendingSub.plan_price}) no site da Oliveira Barber e estou enviando o comprovante de pagamento para liberar meus cortes.`;
     const pixBlock = state.settings.pix_key
       ? `<div class="pix-box"><div><small style="color:#aaa;display:block">Chave Pix da barbearia:</small><span class="pix-code" id="pixCodeText">${esc(state.settings.pix_key)}</span></div><button type="button" class="mini-btn ok" id="copyPixBtn">Copiar Pix</button></div>`
       : '';
@@ -1178,7 +1204,7 @@ function renderAdminSubs() {
   state.adminProfiles.forEach(p => {
     const opt = document.createElement('option');
     opt.value = p.id;
-    opt.textContent = `${p.full_name || p.email} (${p.phone || p.email})`;
+    opt.textContent = `${p.full_name || 'Cliente'} (${displayContact(p)})`;
     clientSel.appendChild(opt);
   });
 
@@ -1217,9 +1243,9 @@ function renderAdminSubs() {
       <div class="list-row">
         <div>
           <span class="status-tag ${s.status === 'pending_payment' ? 'pending' : esc(s.status)}">${esc(statusLabel)}</span>
-          <div><strong>${esc(prof.full_name || prof.email)}</strong> · ${esc(s.plan_name)} (${esc(s.plan_price)})</div>
+          <div><strong>${esc(prof.full_name || displayContact(prof))}</strong> · ${esc(s.plan_name)} (${esc(s.plan_price)})</div>
           <div class="list-meta">
-            WhatsApp: ${esc(prof.phone || '—')} · E-mail: ${esc(prof.email)}<br>
+            WhatsApp: ${esc(displayContact(prof))}<br>
             Cortes: ${esc(cutsTxt)}${s.expires_at ? ' · Vence em ' + esc(formatDateBR(s.expires_at)) : ''}
           </div>
         </div>
@@ -1295,15 +1321,24 @@ $('#admAssignBtn').addEventListener('click', async () => {
   else { showMsg('#admSubsMsg', 'ok', `Plano ${plan.name} ativado com sucesso!`); loadAdminData(); }
 });
 
-function renderAdminAppts() {
+function renderAdminAppts(showFeedback) {
   const filterDate = $('#admFilterDate').value;
   const list = $('#admApptsList');
   const rows = filterDate
     ? state.adminAppts.filter(a => a.appointment_date === filterDate)
     : state.adminAppts;
 
+  if (showFeedback) {
+    const label = filterDate
+      ? `Filtro ativo: ${formatDateBR(filterDate)} · ${rows.length} agendamento(s) encontrado(s).`
+      : `Mostrando todas as datas · ${rows.length} agendamento(s) encontrado(s).`;
+    showMsg('#admApptsMsg', 'info', label);
+  }
+
   if (!rows.length) {
-    list.innerHTML = '<p class="hint">Nenhum agendamento encontrado.</p>';
+    list.innerHTML = filterDate
+      ? `<p class="hint">Nenhum agendamento encontrado para ${esc(formatDateBR(filterDate))}.</p>`
+      : '<p class="hint">Nenhum agendamento marcado ainda. Assim que os clientes marcarem cortes, eles aparecerão aqui em tempo real.</p>';
     return;
   }
   list.innerHTML = '';
@@ -1316,10 +1351,10 @@ function renderAdminAppts() {
       <div class="list-row">
         <div>
           <span class="status-tag ${esc(a.status)}">${esc(statusMap[a.status] || a.status)}</span>
-          <div><strong>${esc(formatDateBR(a.appointment_date))} às ${esc(a.appointment_time)}</strong> — ${esc(prof.full_name || prof.email)}</div>
+          <div><strong>${esc(formatDateBR(a.appointment_date))} às ${esc(a.appointment_time)}</strong> — ${esc(prof.full_name || displayContact(prof))}</div>
           <div class="list-meta">
             ${esc(a.service_label)}<br>
-            WhatsApp: ${esc(prof.phone || '—')}${a.notes ? ' · Obs.: ' + esc(a.notes) : ''}
+            WhatsApp: ${esc(displayContact(prof))}${a.notes ? ' · Obs.: ' + esc(a.notes) : ''}
           </div>
         </div>
         <div class="nav-btns">
@@ -1347,8 +1382,17 @@ function renderAdminAppts() {
   });
 }
 
-$('#admFilterDate').addEventListener('change', renderAdminAppts);
-$('#admClearDateBtn').addEventListener('click', () => { $('#admFilterDate').value = ''; renderAdminAppts(); });
+$('#admFilterDate').addEventListener('change', () => renderAdminAppts(true));
+$('#admTodayBtn').addEventListener('click', async () => {
+  $('#admFilterDate').value = todayISO;
+  await loadAdminData();
+  renderAdminAppts(true);
+});
+$('#admClearDateBtn').addEventListener('click', async () => {
+  $('#admFilterDate').value = '';
+  await loadAdminData();
+  renderAdminAppts(true);
+});
 
 function renderAdminPrices() {
   const pBox = $('#admPlansEditor');

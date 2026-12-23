@@ -4,100 +4,140 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#080808">
-<title>Oliveira Barber | Agendamento</title>
+<title>Oliveira Barber | Agendamento e Planos</title>
 <style>
-:root{--gold:#c9a64e;--light:#f2d98e;--bg:#080808;--panel:#151515;--muted:#aaa}
+:root{--gold:#c9a64e;--light:#f2d98e;--bg:#080808;--panel:#151515;--muted:#aaa;--ok:#8ee3a9;--warn:#f7d57a;--danger:#f7b1b1}
 *{box-sizing:border-box}
 body{margin:0;background:radial-gradient(ellipse at 50% -10%,#30250e 0,#0b0b0b 42%,#050505 100%);color:#f7f3e9;font-family:Arial,Helvetica,sans-serif;min-height:100vh}
-.wrap{max-width:760px;margin:auto;padding:22px 17px 56px}
-header{text-align:center;padding:15px 0 25px;border-bottom:1px solid #55431e}
-.logo{width:min(310px,78vw);height:auto;display:block;margin:0 auto 14px;object-fit:contain;filter:drop-shadow(0 5px 22px #c99b36aa)}
+.wrap{max-width:860px;margin:auto;padding:20px 16px 64px}
+header{text-align:center;padding:12px 0 22px;border-bottom:1px solid #55431e}
+.logo{width:min(270px,72vw);height:auto;display:block;margin:0 auto 12px;object-fit:contain;filter:drop-shadow(0 5px 22px #c99b36aa)}
 .kicker{font-size:10px;letter-spacing:.3em;color:var(--light);text-transform:uppercase}
-h1{font:500 clamp(25px,6vw,38px)/1.2 Georgia,serif;letter-spacing:.08em;margin:13px 0 8px}
-.sub{margin:0 auto;color:#c9c1b0;line-height:1.55;max-width:500px;font-size:14px}
-.status-pill{display:inline-flex;align-items:center;gap:7px;margin-top:15px;padding:7px 14px;border-radius:999px;font-size:11px;font-weight:bold;letter-spacing:.12em;text-transform:uppercase}
-.status-pill.open{background:#122719;border:1px solid #2e6b44;color:#8ee3a9}
-.status-pill.closed{background:#2d1414;border:1px solid #8a3838;color:#f7b1b1}
-.closed-panel{margin-top:26px;text-align:center;padding:34px 22px}
-.closed-icon{font-size:42px;margin-bottom:10px}
-.closed-panel p{color:#c9c1b0;font-size:15px;line-height:1.6;max-width:460px;margin:10px auto 22px}
-.closed-wa{display:inline-block;padding:14px 20px;border-radius:11px;background:linear-gradient(135deg,#f0d887,#b58d36);color:#171208;text-decoration:none;font-size:13px;font-weight:bold;letter-spacing:.05em}
-.progress{display:flex;align-items:center;gap:7px;margin:25px 0 27px}
-.progress-step{display:flex;align-items:center;gap:7px;flex:1;color:#777;font-size:11px;white-space:nowrap}
-.progress-step .num{width:27px;height:27px;border:1px solid #5b513a;border-radius:50%;display:grid;place-items:center;font-weight:bold}
-.progress-step.active{color:var(--light)}
-.progress-step.active .num,.progress-step.done .num{background:var(--gold);border-color:var(--gold);color:#161108}
-.progress-line{height:1px;background:#514326;flex:1;min-width:8px}
-.panel{background:linear-gradient(145deg,#191919,#101010);border:1px solid #4b3b1d;border-radius:19px;padding:22px;box-shadow:0 15px 45px #0006}
-h2{font:500 24px Georgia,serif;color:var(--light);margin:0 0 8px}
-.intro{color:#aaa18f;font-size:13px;line-height:1.5;margin:0 0 20px}
-.plans{display:grid;grid-template-columns:1fr 1fr;gap:13px}
-.mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 18px}
-.mode-btn{border:1px solid #5a4926;background:#1b1b1b;color:#ddd;border-radius:12px;padding:13px 10px;font-weight:bold;letter-spacing:.04em}
-.mode-btn.active{background:linear-gradient(135deg,#f0d887,#b58d36);color:#171208;border-color:#f0d887}
-.service-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.service{position:relative;text-align:left;border:1px solid #49402d;border-radius:13px;background:linear-gradient(145deg,#262626,#141414);color:#fff;padding:14px;min-height:104px;transition:.18s}
-.service:hover{border-color:var(--light)}
-.service.selected{border:2px solid var(--light);background:linear-gradient(145deg,#342a14,#17130b)}
-.service strong{display:block;font-size:14px;line-height:1.35;margin:0 18px 10px 0}
-.service small{display:flex;justify-content:space-between;gap:8px;color:#bcb5a7;font-size:12px}
-.service .check{position:absolute;right:10px;top:8px;color:var(--light);font-size:16px}
-[hidden]{display:none!important}
-.plan{cursor:pointer;text-align:left;color:#fff;background:linear-gradient(145deg,#252525,#121212);border:1px solid #554522;border-radius:15px;padding:18px;min-height:160px;transition:.18s}
-.plan:hover{border-color:var(--light);transform:translateY(-2px)}
-.plan.selected{border:2px solid var(--light);background:linear-gradient(145deg,#342a14,#17130b);box-shadow:0 0 0 2px #c9a64e22}
-.plan .tag{font-size:10px;letter-spacing:.17em;color:var(--light);font-weight:bold}
-.plan h3{font-size:16px;letter-spacing:.08em;margin:10px 0 7px}
-.price{font:30px Georgia,serif;color:var(--light);margin:0 0 8px}
-.plan p{font-size:13px;color:#c9c1b0;line-height:1.45;margin:0}
-.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.field.full{grid-column:1/-1}
-label{display:block;font-size:13px;color:#e0d6c1;margin:0 0 7px}
-input,select,textarea{width:100%;background:#242424;color:#fff;border:1px solid #4b4b4b;border-radius:10px;padding:14px;font-size:15px;outline:none;font-family:inherit}
-input:focus,select:focus,textarea:focus{border-color:var(--gold)}
-textarea{resize:vertical}
-.actions{display:flex;gap:10px;margin-top:20px}
+h1{font:500 clamp(24px,6vw,36px)/1.2 Georgia,serif;letter-spacing:.08em;margin:10px 0 8px}
+.sub{margin:0 auto;color:#c9c1b0;line-height:1.55;max-width:540px;font-size:14px}
+.status-pill{display:inline-flex;align-items:center;gap:7px;margin-top:14px;padding:7px 14px;border-radius:999px;font-size:11px;font-weight:bold;letter-spacing:.12em;text-transform:uppercase}
+.status-pill.open{background:#122719;border:1px solid #2e6b44;color:var(--ok)}
+.status-pill.closed{background:#2d1414;border:1px solid #8a3838;color:var(--danger)}
+.top-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:18px 0 22px;padding:12px 15px;background:linear-gradient(145deg,#181818,#101010);border:1px solid #4b3b1d;border-radius:15px}
+.user-chip{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:#e5dcc8}
+.role-badge{font-size:10px;letter-spacing:.12em;text-transform:uppercase;padding:4px 9px;border-radius:999px;font-weight:bold}
+.role-badge.client{background:#262115;border:1px solid #6b5626;color:var(--light)}
+.role-badge.admin{background:linear-gradient(135deg,#f0d887,#b58d36);color:#171208}
+.nav-btns{display:flex;gap:8px;flex-wrap:wrap}
 button{font-family:inherit;cursor:pointer}
-.action{border:0;border-radius:11px;padding:15px 18px;font-size:14px;font-weight:bold;letter-spacing:.06em}
+.nav-btn{border:1px solid #5a4926;background:#1b1b1b;color:#ddd;border-radius:10px;padding:9px 13px;font-size:12px;font-weight:bold;letter-spacing:.04em;transition:.15s}
+.nav-btn:hover{border-color:var(--light);color:var(--light)}
+.nav-btn.active{background:linear-gradient(135deg,#f0d887,#b58d36);color:#171208;border-color:#f0d887}
+.nav-btn.adm{border-color:#c9a64e;background:#2a2210;color:var(--light)}
+.nav-btn.adm.active{background:linear-gradient(135deg,#f0d887,#b58d36);color:#171208}
+.nav-btn.danger{border-color:#6e3636;color:#f3a3a3;background:#231414}
+.nav-btn.danger:hover{border-color:#d96b6b;background:#361b1b}
+.panel{background:linear-gradient(145deg,#191919,#101010);border:1px solid #4b3b1d;border-radius:19px;padding:22px;margin-bottom:20px;box-shadow:0 15px 45px #0006}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+h2{font:500 23px Georgia,serif;color:var(--light);margin:0 0 8px}
+h3{font-size:15px;color:var(--light);margin:0 0 10px}
+.intro{color:#aaa18f;font-size:13px;line-height:1.5;margin:0 0 16px}
+[hidden]{display:none!important}
+
+/* Login unificado */
+.auth-card{max-width:460px;margin:0 auto 22px;background:linear-gradient(145deg,#191919,#101010);border:1px solid #6e5524;border-radius:20px;overflow:hidden;box-shadow:0 18px 50px #0009}
+.auth-banner{background:linear-gradient(135deg,#2a210f 0%,#14110b 52%,#2a210f 100%);border-bottom:1px solid #7a5e27;padding:22px 20px 18px;text-align:center}
+.auth-banner .logo{width:min(210px,62vw);margin:0 auto 6px}
+.auth-body{padding:22px}
+.tabs-2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}
+.tab-btn{border:1px solid #5a4926;background:#1b1b1b;color:#ddd;border-radius:11px;padding:11px;font-size:13px;font-weight:bold;letter-spacing:.04em}
+.tab-btn.active{background:linear-gradient(135deg,#f0d887,#b58d36);color:#171208;border-color:#f0d887}
+.field{margin-bottom:13px}
+.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.field-grid-3{display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px}
+.field.full{grid-column:1/-1}
+label{display:block;font-size:12px;color:#e0d6c1;margin:0 0 6px}
+input,select,textarea{width:100%;background:#242424;color:#fff;border:1px solid #4b4b4b;border-radius:10px;padding:12px 13px;font-size:14px;outline:none;font-family:inherit}
+input:focus,select:focus,textarea:focus{border-color:var(--gold)}
+select option{background:#1b1b1b;color:#fff}
+select option:disabled{color:#777}
+.pass-wrap{position:relative}
+.pass-wrap input{padding-right:44px}
+.toggle-pass{position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:#c9c1b0;font-size:16px;padding:6px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.action{border:0;border-radius:11px;padding:13px 16px;font-size:13px;font-weight:bold;letter-spacing:.05em;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .primary{background:linear-gradient(135deg,#f0d887,#b58d36);color:#171208;flex:1}
-.secondary{background:#282828;color:#eee;border:1px solid #555;min-width:112px}
 .primary:disabled{opacity:.45;cursor:not-allowed}
-.summary{background:#222;border:1px solid #554522;border-radius:12px;padding:16px;line-height:1.8;color:#ddd;font-size:14px}
-.summary strong{color:var(--light)}
-.hint{font-size:12px;color:#a9a08e;line-height:1.5;margin:13px 0 0}
-#result{display:none;margin-top:15px;padding:14px;border:1px solid #6a5428;border-radius:10px;color:#f1dda2;line-height:1.5;font-size:13px}
-footer{text-align:center;color:#777;font-size:11px;margin-top:27px;letter-spacing:.1em}
-.admin-link{display:inline-block;margin-top:10px;color:#6d6452;text-decoration:none;font-size:11px;letter-spacing:.08em;padding:4px 8px;border-radius:6px;transition:.15s}
-.admin-link:hover{color:var(--light)}
-#availabilityHint{font-size:12px;color:var(--muted,#aaa);margin-top:8px;line-height:1.5}
-#time option{background:#1b1b1b;color:#fff}
-#time option:disabled{color:#777}
-.location-section{margin-top:28px;padding:22px;background:linear-gradient(145deg,#191919,#101010);border:1px solid #4b3b1d;border-radius:19px;box-shadow:0 15px 45px #0006}
-.location-section h2{font:500 24px Georgia,serif;color:var(--light);margin:0 0 8px}
+.secondary{background:#282828;color:#eee;border:1px solid #555}
+.secondary:hover{border-color:var(--light);color:var(--light)}
+.green-btn{background:#2b8a4e;color:#fff}
+.green-btn:hover{background:#34a35d}
+.red-btn{background:#b53e3e;color:#fff}
+.red-btn:hover{background:#cd4b4b}
+.mini-btn{border:1px solid #555;background:#262626;color:#eee;border-radius:8px;padding:6px 10px;font-size:12px;font-weight:bold}
+.mini-btn:hover{border-color:var(--light);color:var(--light)}
+.mini-btn.ok{border-color:#2e6b44;background:#132b1c;color:var(--ok)}
+.mini-btn.danger{border-color:#6e3636;background:#291414;color:var(--danger)}
+
+/* Mensagens */
+.msg{display:none;margin-top:12px;padding:12px 14px;border-radius:10px;font-size:13px;line-height:1.5}
+.msg.ok{display:block;background:#13261a;border:1px solid #2e6b44;color:#b8f0c8}
+.msg.err{display:block;background:#2a1515;border:1px solid #7d3636;color:#f6bcbc}
+.msg.info{display:block;background:#241e10;border:1px solid #7a6026;color:#f2d98e}
+.hint{font-size:12px;color:#a9a08e;line-height:1.5;margin:10px 0 0}
+
+/* Planos e servicos */
+.plans{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.plan-card{display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(145deg,#242424,#121212);border:1px solid #554522;border-radius:15px;padding:18px;transition:.18s}
+.plan-card:hover{border-color:var(--light)}
+.plan-card .tag{font-size:10px;letter-spacing:.17em;color:var(--light);font-weight:bold}
+.plan-card h3{font-size:16px;letter-spacing:.07em;margin:9px 0 6px;color:#fff}
+.price{font:28px Georgia,serif;color:var(--light);margin:0 0 8px}
+.plan-card p{font-size:13px;color:#c9c1b0;line-height:1.45;margin:0 0 14px}
+.service-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.service-card{position:relative;text-align:left;border:1px solid #49402d;border-radius:13px;background:linear-gradient(145deg,#252525,#141414);color:#fff;padding:14px;min-height:92px}
+.service-card.selected{border:2px solid var(--light);background:linear-gradient(145deg,#342a14,#17130b)}
+.service-card strong{display:block;font-size:14px;margin:0 20px 8px 0}
+.service-card small{display:flex;justify-content:space-between;gap:8px;color:#bcb5a7;font-size:12px}
+.service-card .check{position:absolute;right:10px;top:8px;color:var(--light);font-size:16px}
+
+/* Status assinatura e agendamentos */
+.sub-box{border-radius:15px;padding:18px;border:1px solid #5a4926;background:#1a1710;margin-bottom:16px}
+.sub-box.active{border-color:#2e6b44;background:#102216}
+.sub-box.pending{border-color:#8a6d28;background:#241d0f}
+.status-tag{display:inline-block;padding:5px 10px;border-radius:999px;font-size:11px;font-weight:bold;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
+.status-tag.active{background:#193e25;color:var(--ok);border:1px solid #2e6b44}
+.status-tag.pending{background:#3a2d12;color:var(--warn);border:1px solid #8a6d28}
+.status-tag.cancelled,.status-tag.expired{background:#341818;color:var(--danger);border:1px solid #7d3636}
+.status-tag.scheduled{background:#2d2410;color:var(--light);border:1px solid #7a6026}
+.status-tag.completed{background:#193e25;color:var(--ok);border:1px solid #2e6b44}
+.pix-box{margin-top:12px;padding:12px 14px;border-radius:11px;background:#141414;border:1px dashed #8e6b28;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.pix-code{font-family:monospace;font-size:13px;color:var(--light);word-break:break-all}
+.list-card{background:#1b1b1b;border:1px solid #443922;border-radius:14px;padding:14px;margin-bottom:10px}
+.list-row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.list-meta{font-size:12px;color:#bfb7a6;line-height:1.6;margin-top:4px}
+
+/* Admin */
+.adm-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.shop-box{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:16px;border-radius:14px;border:1px solid #463a21;background:#1b1b1b;margin-bottom:14px}
+.shop-box.is-open{border-color:#2e6b44;background:#102216}
+.shop-box.is-closed{border-color:#7d3636;background:#261313}
+.shop-state-title{font-size:16px;font-weight:bold}
+.shop-box.is-open .shop-state-title{color:var(--ok)}
+.shop-box.is-closed .shop-state-title{color:var(--danger)}
+.closed-panel{text-align:center;padding:30px 20px}
+.closed-icon{font-size:40px;margin-bottom:8px}
+
+/* Localizacao */
+.location-section{margin-top:24px;padding:22px;background:linear-gradient(145deg,#191919,#101010);border:1px solid #4b3b1d;border-radius:19px;box-shadow:0 15px 45px #0006}
 .location-address{color:#c9c1b0;font-size:14px;line-height:1.6;margin:0 0 15px}
-.location-map-card{min-height:260px;border:1px solid #554522;border-radius:12px;background:radial-gradient(circle at 50% 38%,#3b3019 0,#242016 34%,#171717 72%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:9px;padding:24px;color:#f7f3e9}
-.location-pin{font-size:38px;line-height:1}
-.location-map-card strong{font:500 23px Georgia,serif;color:var(--light)}
-.location-map-card span{font-size:14px;color:#eee}
-.location-map-card small{font-size:12px;color:#aaa18f}
-.location-map-open{display:inline-block;margin-top:7px;padding:10px 14px;border:1px solid #8e6b28;border-radius:9px;color:var(--light);text-decoration:none;font-size:12px;font-weight:bold}
+.location-map-card{min-height:230px;border:1px solid #554522;border-radius:12px;background:radial-gradient(circle at 50% 38%,#3b3019 0,#242016 34%,#171717 72%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:8px;padding:22px;color:#f7f3e9}
+.location-pin{font-size:36px;line-height:1}
+.location-map-card strong{font:500 22px Georgia,serif;color:var(--light)}
+.location-map-open{display:inline-block;margin-top:6px;padding:9px 14px;border:1px solid #8e6b28;border-radius:9px;color:var(--light);text-decoration:none;font-size:12px;font-weight:bold}
 .location-link{display:inline-block;margin-top:14px;padding:12px 16px;border-radius:10px;background:linear-gradient(135deg,#f0d887,#b58d36);color:#171208;text-decoration:none;font-size:13px;font-weight:bold;letter-spacing:.04em}
-@media(max-width:560px){
-  .wrap{padding:13px 13px 38px}
-  .panel{padding:18px}
-  .plans{grid-template-columns:1fr}
-  .plan{min-height:0}
-  .service-grid{grid-template-columns:1fr}
-  .mode-switch{grid-template-columns:1fr}
-  .field-grid{grid-template-columns:1fr}
+footer{text-align:center;color:#777;font-size:11px;margin-top:26px;letter-spacing:.1em}
+@media(max-width:640px){
+  .wrap{padding:12px 12px 46px}
+  .panel{padding:16px}
+  .plans,.service-grid,.field-grid,.field-grid-3{grid-template-columns:1fr}
   .field.full{grid-column:auto}
-  .progress-step{font-size:10px;gap:5px}
-  .progress-step .num{width:25px;height:25px}
-  .progress-line{min-width:4px}
-  .actions{gap:8px}
-  .secondary{min-width:94px}
-  .location-section{padding:18px}
-  .location-map-card{min-height:230px}
+  .top-bar{padding:11px 12px}
 }
 </style>
 </head>
@@ -107,73 +147,281 @@ footer{text-align:center;color:#777;font-size:11px;margin-top:27px;letter-spacin
   <img class="logo" src="logo.webp" alt="Oliveira Barber">
   <div class="kicker">Barbearia • Estilo • Tradição</div>
   <h1>OLIVEIRA BARBER</h1>
-  <p class="sub">Seu estilo merece cuidado. Escolha um plano ou serviços avulsos e agende em poucos passos.</p>
+  <p class="sub">Cadastre-se, acompanhe seu plano assinado e agende seus cortes direto pelo site.</p>
   <div class="status-pill open" id="shopStatusPill">● ABERTA PARA AGENDAMENTOS</div>
 </header>
 
-<section class="panel closed-panel" id="closedPanel" hidden>
-  <div class="closed-icon" aria-hidden="true">🔒</div>
-  <h2>Barbearia fechada no momento</h2>
-  <p id="closedMessageText">Estamos fechados no momento. Voltamos em breve!</p>
-  <a class="closed-wa" id="closedWhatsappLink" href="https://wa.me/5521969429363" target="_blank" rel="noopener noreferrer">FALAR NO WHATSAPP ↗</a>
-</section>
-
-<div class="progress" id="progressBar" aria-label="Etapas do agendamento">
-  <div class="progress-step active" id="p1"><span class="num">1</span><span>Plano</span></div><div class="progress-line"></div>
-  <div class="progress-step" id="p2"><span class="num">2</span><span>Seus dados</span></div><div class="progress-line"></div>
-  <div class="progress-step" id="p3"><span class="num">3</span><span>Horário</span></div>
+<div class="top-bar" id="topBar">
+  <div class="user-chip" id="userChip">
+    <span>Acesse sua conta para ver seu plano e agendar cortes.</span>
+  </div>
+  <div class="nav-btns" id="navBtns"></div>
 </div>
 
-<form id="booking" class="panel">
-  <section class="stage" id="stage1">
-    <h2>O que deseja agendar?</h2>
-    <p class="intro">Escolha entre nossos planos especiais ou serviços avulsos. São opções separadas.</p>
-    <div class="mode-switch" role="group" aria-label="Tipo de agendamento">
-      <button type="button" class="mode-btn active" id="choosePlans">NOSSOS PLANOS</button>
-      <button type="button" class="mode-btn" id="chooseServices">SERVIÇOS AVULSOS</button>
+<!-- Tela de Login / Cadastro unificada (Clientes + ADM) -->
+<section class="auth-card" id="viewAuth" hidden>
+  <div class="auth-banner">
+    <img class="logo" src="logo.webp" alt="Oliveira Barber">
+    <div class="kicker">Acesso Cliente e Administrador</div>
+  </div>
+  <div class="auth-body">
+    <div class="tabs-2">
+      <button type="button" class="tab-btn active" id="tabLogin">ENTRAR</button>
+      <button type="button" class="tab-btn" id="tabSignup">CADASTRAR CLIENTE</button>
     </div>
 
-    <div id="plansArea">
-      <h3 style="color:var(--light);font-size:15px;margin:0 0 12px">Planos</h3>
-      <div class="plans" id="plansGrid"></div>
-      <p class="hint" id="planHint">Toque em um dos planos para selecioná-lo.</p>
+    <form id="loginForm">
+      <p class="intro">Entre com seu e-mail e senha. O acesso de administrador é liberado automaticamente apenas para a conta autorizada.</p>
+      <div class="field">
+        <label for="loginEmail">E-mail</label>
+        <input id="loginEmail" type="email" autocomplete="email" placeholder="seu@email.com" required>
+      </div>
+      <div class="field">
+        <label for="loginPass">Senha</label>
+        <div class="pass-wrap">
+          <input id="loginPass" type="password" autocomplete="current-password" placeholder="Sua senha" required>
+          <button type="button" class="toggle-pass" data-toggle-pass="loginPass" aria-label="Mostrar senha">👁</button>
+        </div>
+      </div>
+      <div class="actions">
+        <button type="submit" class="action primary" id="loginSubmit">ENTRAR NA CONTA</button>
+      </div>
+      <div class="msg" id="loginMsg"></div>
+    </form>
+
+    <form id="signupForm" hidden>
+      <p class="intro">Crie sua conta de cliente para assinar um plano e agendar seus cortes.</p>
+      <div class="field">
+        <label for="signupName">Nome completo</label>
+        <input id="signupName" autocomplete="name" placeholder="Seu nome e sobrenome" required>
+      </div>
+      <div class="field">
+        <label for="signupPhone">WhatsApp</label>
+        <input id="signupPhone" type="tel" inputmode="numeric" maxlength="15" placeholder="(21) 99999-9999" required>
+      </div>
+      <div class="field">
+        <label for="signupEmail">E-mail</label>
+        <input id="signupEmail" type="email" autocomplete="email" placeholder="seu@email.com" required>
+      </div>
+      <div class="field">
+        <label for="signupPass">Crie uma senha (mín. 6 caracteres)</label>
+        <div class="pass-wrap">
+          <input id="signupPass" type="password" minlength="6" autocomplete="new-password" placeholder="Mínimo 6 caracteres" required>
+          <button type="button" class="toggle-pass" data-toggle-pass="signupPass" aria-label="Mostrar senha">👁</button>
+        </div>
+      </div>
+      <div class="actions">
+        <button type="submit" class="action primary" id="signupSubmit">CRIAR MINHA CONTA</button>
+      </div>
+      <div class="msg" id="signupMsg"></div>
+    </form>
+  </div>
+</section>
+
+<!-- Aviso quando a barbearia esta fechada -->
+<section class="panel closed-panel" id="closedBanner" hidden>
+  <div class="closed-icon" aria-hidden="true">🔒</div>
+  <h2>Barbearia fechada no momento</h2>
+  <p class="intro" id="closedMessageText" style="font-size:15px;color:#d8d0be;max-width:460px;margin:10px auto 18px"></p>
+  <a class="action primary" id="closedWaLink" href="#" target="_blank" rel="noopener noreferrer" style="max-width:260px">FALAR NO WHATSAPP ↗</a>
+</section>
+
+<!-- Area do Cliente: Meu Plano e Agendamento -->
+<section id="viewClient" hidden>
+  <div class="panel">
+    <div class="panel-head">
+      <h2>Meu Plano Assinado</h2>
+      <button type="button" class="mini-btn" id="refreshClientBtn">↻ Atualizar status</button>
+    </div>
+    <div id="clientSubArea"></div>
+  </div>
+
+  <div class="panel" id="planBookingPanel" hidden>
+    <h2>Marcar meu corte pelo plano</h2>
+    <p class="intro">Seu plano está pago e ativo! Escolha o dia e o horário desejados para o seu corte.</p>
+    <form id="planBookingForm">
+      <div class="field-grid">
+        <div class="field">
+          <label for="planBookDate">Data do corte</label>
+          <input id="planBookDate" type="date" required>
+        </div>
+        <div class="field">
+          <label for="planBookTime">Horário disponível</label>
+          <select id="planBookTime" required><option value="">Selecione a data primeiro</option></select>
+        </div>
+        <div class="field full">
+          <label for="planBookNotes">Observações (opcional)</label>
+          <input id="planBookNotes" placeholder="Ex.: disfarçado na zero, barba + sobrancelha...">
+        </div>
+      </div>
+      <div class="actions">
+        <button type="submit" class="action primary" id="planBookSubmit">CONFIRMAR CORTE NO CALENDÁRIO</button>
+      </div>
+      <div class="msg" id="planBookMsg"></div>
+    </form>
+  </div>
+
+  <div class="panel">
+    <h2>Meus Agendamentos</h2>
+    <div id="clientAppointmentsList"></div>
+  </div>
+</section>
+
+<!-- Vitrine: Planos e Servicos Avulsos -->
+<section id="viewCatalog">
+  <div class="panel">
+    <h2>Nossos Planos</h2>
+    <p class="intro">Escolha um plano mensal. Após solicitar e realizar o pagamento, seu plano é ativado para marcar os cortes direto pela sua conta.</p>
+    <div class="plans" id="catalogPlansGrid"></div>
+    <div class="msg" id="catalogPlanMsg"></div>
+  </div>
+
+  <div class="panel">
+    <h2>Serviços Avulsos</h2>
+    <p class="intro">Selecione um ou mais serviços avulsos para agendar.</p>
+    <div class="service-grid" id="catalogServicesGrid"></div>
+    <p class="hint" id="serviceSelectHint">Nenhum serviço selecionado.</p>
+
+    <div id="avulsoFormWrap" hidden style="margin-top:16px;padding-top:16px;border-top:1px solid #3c311b">
+      <h3>Agendar serviços selecionados</h3>
+      <form id="serviceBookingForm">
+        <div class="field-grid">
+          <div class="field">
+            <label for="svcBookDate">Data desejada</label>
+            <input id="svcBookDate" type="date" required>
+          </div>
+          <div class="field">
+            <label for="svcBookTime">Horário disponível</label>
+            <select id="svcBookTime" required><option value="">Selecione a data primeiro</option></select>
+          </div>
+          <div class="field full">
+            <label for="svcBookNotes">Observações (opcional)</label>
+            <input id="svcBookNotes" placeholder="Alguma preferência?">
+          </div>
+        </div>
+        <div class="actions">
+          <button type="submit" class="action primary" id="svcBookSubmit">AGENDAR SERVIÇO AVULSO</button>
+        </div>
+        <div class="msg" id="svcBookMsg"></div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- Painel Exclusivo do Administrador -->
+<section id="viewAdmin" hidden>
+  <div class="panel">
+    <div class="panel-head">
+      <h2>🛡 Painel do Administrador</h2>
+      <button type="button" class="mini-btn" id="refreshAdminBtn">↻ Atualizar tudo</button>
+    </div>
+    <div class="adm-tabs">
+      <button type="button" class="nav-btn active" data-adm-tab="shop">🏪 Abrir / Fechar Loja</button>
+      <button type="button" class="nav-btn" data-adm-tab="subs">💳 Pagamentos e Planos</button>
+      <button type="button" class="nav-btn" data-adm-tab="appts">📅 Agenda de Cortes</button>
+      <button type="button" class="nav-btn" data-adm-tab="prices">💰 Preços e Serviços</button>
     </div>
 
-    <div id="servicesArea" hidden>
-      <h3 style="color:var(--light);font-size:15px;margin:0 0 12px">Serviços avulsos</h3>
-      <p class="intro">Selecione um ou mais serviços. Eles não fazem parte dos planos.</p>
-      <div class="service-grid" id="serviceGrid"></div>
-      <p class="hint" id="serviceHint">Nenhum serviço selecionado.</p>
+    <!-- Sub-aba: Loja -->
+    <div id="admTabShop">
+      <div class="shop-box is-open" id="admShopBox">
+        <div>
+          <div class="shop-state-title" id="admShopTitle">🟢 BARBEARIA ABERTA</div>
+          <div class="list-meta" id="admShopSub">Agendamentos liberados em tempo real.</div>
+        </div>
+        <button type="button" class="action red-btn" id="admToggleShopBtn">🔴 FECHAR LOJA AGORA</button>
+      </div>
+      <div class="field-grid">
+        <div class="field full">
+          <label for="admClosedMsg">Mensagem quando a barbearia estiver fechada</label>
+          <input id="admClosedMsg" placeholder="Ex.: Fechamos por hoje! Voltamos amanhã às 09:00.">
+        </div>
+        <div class="field">
+          <label for="admPixKey">Chave Pix da barbearia (exibida para clientes pagarem o plano)</label>
+          <input id="admPixKey" placeholder="CPF, telefone, e-mail ou chave aleatória">
+        </div>
+        <div class="field">
+          <label for="admWhatsapp">WhatsApp da barbearia (55 + DDD + número)</label>
+          <input id="admWhatsapp" inputmode="numeric" placeholder="5521969429363">
+        </div>
+        <div class="field">
+          <label for="admOpenTime">Horário de abertura</label>
+          <input id="admOpenTime" type="time" value="09:00">
+        </div>
+        <div class="field">
+          <label for="admCloseTime">Horário de fechamento</label>
+          <input id="admCloseTime" type="time" value="20:00">
+        </div>
+        <div class="field">
+          <label for="admSlotStep">Intervalo entre horários (minutos)</label>
+          <input id="admSlotStep" type="number" min="5" max="120" step="5" value="15">
+        </div>
+      </div>
+      <div class="actions">
+        <button type="button" class="action primary" id="admSaveShopBtn">SALVAR CONFIGURAÇÕES DA LOJA</button>
+      </div>
+      <div class="msg" id="admShopMsg"></div>
     </div>
 
-    <div class="actions"><button class="action primary" id="next1" type="button" disabled>CONTINUAR →</button></div>
-  </section>
+    <!-- Sub-aba: Pagamentos e Planos de Clientes -->
+    <div id="admTabSubs" hidden>
+      <p class="intro">Confirme aqui o pagamento do plano dos clientes. Assim que você clicar em <strong>Confirmar pagamento</strong>, o cliente já pode marcar os dias de corte na conta dele.</p>
 
-  <section class="stage" id="stage2" hidden>
-    <h2>Seus dados</h2>
-    <p class="intro">Como podemos identificar e contatar você?</p>
-    <div class="field-grid">
-      <div class="field full"><label for="name">Nome completo</label><input id="name" name="name" autocomplete="name" placeholder="Seu nome e sobrenome" required></div>
-      <div class="field"><label for="phone">Seu WhatsApp</label><input id="phone" name="phone" autocomplete="tel" type="tel" inputmode="numeric" maxlength="15" placeholder="(21) 99999-9999" aria-describedby="phoneHint" required><small id="phoneHint" style="display:block;color:#aaa;font-size:11px;margin-top:6px">Digite DDD + 9 dígitos. A formatação é automática.</small></div>
-      <div class="field"><label for="email">E-mail (opcional)</label><input id="email" name="email" type="email" autocomplete="email" placeholder="voce@email.com"></div>
-    </div>
-    <div class="actions"><button class="action secondary" type="button" data-back="1">← VOLTAR</button><button class="action primary" id="next2" type="button">CONTINUAR →</button></div>
-  </section>
+      <div class="list-card" style="border-color:#6a5424;margin-bottom:16px">
+        <h3>Ativar plano manualmente para um cliente</h3>
+        <div class="field-grid">
+          <div class="field">
+            <label for="admAssignClient">Cliente cadastrado</label>
+            <select id="admAssignClient"><option value="">Selecione um cliente</option></select>
+          </div>
+          <div class="field">
+            <label for="admAssignPlan">Plano</label>
+            <select id="admAssignPlan"><option value="">Selecione um plano</option></select>
+          </div>
+        </div>
+        <button type="button" class="action primary" id="admAssignBtn" style="width:100%">ATIVAR PLANO PAGO PARA ESTE CLIENTE</button>
+      </div>
 
-  <section class="stage" id="stage3" hidden>
-    <h2>Escolha o horário</h2>
-    <p class="intro">Escolha a data e o horário desejados. Horários já registrados neste dispositivo serão bloqueados.</p>
-    <div class="field-grid">
-      <div class="field"><label for="date">Data desejada</label><input id="date" name="date" type="date" required></div>
-      <div class="field"><label for="time">Horário desejado</label><select id="time" name="time" required><option value="">Selecione um horário</option></select><p id="availabilityHint">Selecione uma data para consultar os horários registrados neste dispositivo.</p></div>
-      <div class="field full"><label for="message">Observações (opcional)</label><textarea id="message" name="message" rows="3" placeholder="Conte se tem alguma preferência"></textarea></div>
-      <div class="field full"><div class="summary" id="summary"></div></div>
+      <div id="admSubsList"></div>
+      <div class="msg" id="admSubsMsg"></div>
     </div>
-    <div class="actions"><button class="action secondary" type="button" data-back="2">← VOLTAR</button><button class="action primary" type="submit">ENVIAR PELO WHATSAPP ↗</button></div>
-    <p class="hint">Ao enviar, o horário será registrado neste navegador e o WhatsApp abrirá com sua solicitação. A barbearia confirmará pelo WhatsApp.</p>
-    <div id="result" role="status"></div>
-  </section>
-</form>
+
+    <!-- Sub-aba: Agenda -->
+    <div id="admTabAppts" hidden>
+      <div class="field-grid" style="margin-bottom:14px">
+        <div class="field">
+          <label for="admFilterDate">Filtrar por data (opcional)</label>
+          <input id="admFilterDate" type="date">
+        </div>
+        <div class="field" style="display:flex;align-items:flex-end">
+          <button type="button" class="action secondary" id="admClearDateBtn" style="width:100%">Mostrar todas as datas</button>
+        </div>
+      </div>
+      <div id="admApptsList"></div>
+      <div class="msg" id="admApptsMsg"></div>
+    </div>
+
+    <!-- Sub-aba: Precos -->
+    <div id="admTabPrices" hidden>
+      <div class="panel-head">
+        <h3>Planos</h3>
+        <button type="button" class="mini-btn ok" id="admAddPlanBtn">+ Novo plano</button>
+      </div>
+      <div id="admPlansEditor"></div>
+
+      <div class="panel-head" style="margin-top:20px">
+        <h3>Serviços Avulsos</h3>
+        <button type="button" class="mini-btn ok" id="admAddServiceBtn">+ Novo serviço</button>
+      </div>
+      <div id="admServicesEditor"></div>
+
+      <div class="actions">
+        <button type="button" class="action primary" id="admSavePricesBtn">SALVAR TODOS OS PREÇOS E SERVIÇOS</button>
+      </div>
+      <div class="msg" id="admPricesMsg"></div>
+    </div>
+  </div>
+</section>
 
 <section class="location-section" aria-labelledby="locationTitle">
   <h2 id="locationTitle">Onde estamos</h2>
@@ -190,390 +438,1065 @@ footer{text-align:center;color:#777;font-size:11px;margin-top:27px;letter-spacin
 
 <footer>
   <div>OLIVEIRA BARBER · ATENDIMENTO COM HORA MARCADA</div>
-  <a class="admin-link" href="admin.html?v=2">⚙ Área do administrador</a>
 </footer>
 </div>
 
+<script src="supabase-config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script>
-const DEFAULT_DATA = {
-  shopOpen: true,
-  closedMessage: 'Estamos fechados no momento. Voltamos em breve!',
-  whatsapp: '5521969429363',
-  openingTime: '09:00',
-  closingTime: '20:00',
-  slotStep: 15,
-  plans: [
-    { tag: 'ESSENCIAL E COMPLETO', name: 'PLANO BÁSICO', price: 'R$ 110,00', description: '4 cortes · aproximadamente R$ 27,50 por visita' },
-    { tag: 'MAIS CUIDADO, MAIS ESTILO', name: 'PLANO TOP', price: 'R$ 130,00', description: '4 cortes + 2 barbas + sobrancelha' },
-    { tag: 'O MÁXIMO EM CUIDADO', name: 'PLANO VIP', price: 'R$ 140,00', description: '4 cortes + 4 barbas + sobrancelha' },
-    { tag: 'LIBERDADE TOTAL', name: 'PLANO MASTER', price: 'R$ 180,00', description: 'Cortes ilimitados' }
-  ],
-  services: [
-    { name: 'Corte Kids até 6 anos', price: 'R$ 50,00', duration: '30 min' },
-    { name: 'Corte a domicílio', price: 'Consultar', duration: '1 hora' },
-    { name: 'Nevou', price: 'R$ 65,00', duration: '1h 30min' },
-    { name: 'Acabamento', price: 'R$ 10,00', duration: '5 min' },
-    { name: 'Sobrancelha', price: 'R$ 10,00', duration: '5 min' },
-    { name: 'Barba', price: 'R$ 25,00', duration: '20 min' },
-    { name: 'Pigmentação', price: 'R$ 15,00', duration: '10 min' },
-    { name: 'Corte disfarçado', price: 'R$ 35,00', duration: '30 min' },
-    { name: 'Corte disfarçado navalhado', price: 'R$ 35,00', duration: '30 min' },
-    { name: 'Corte 1 pente', price: 'R$ 25,00', duration: '15 min' },
-    { name: 'Corte na tesoura', price: 'R$ 40,00', duration: '30 min' },
-    { name: 'Corte & Barba', price: 'R$ 60,00', duration: '30 min' },
-    { name: 'Corte máquina & tesoura', price: 'R$ 40,00', duration: '30 min' }
-  ]
+const sb = window.supabase.createClient(
+  window.OLIVEIRA_SUPABASE.url,
+  window.OLIVEIRA_SUPABASE.publishableKey
+);
+
+const $ = s => document.querySelector(s);
+const state = {
+  user: null,
+  profile: null,
+  settings: {
+    shop_open: true,
+    closed_message: 'Estamos fechados no momento. Voltamos em breve!',
+    whatsapp: '5521969429363',
+    pix_key: '',
+    opening_time: '09:00',
+    closing_time: '20:00',
+    slot_step: 15
+  },
+  plans: [],
+  services: [],
+  selectedServiceIds: [],
+  clientSubscriptions: [],
+  clientAppointments: [],
+  adminProfiles: [],
+  adminSubs: [],
+  adminAppts: [],
+  admEditPlans: [],
+  admEditServices: [],
+  deletedPlanIds: [],
+  deletedServiceIds: [],
+  view: 'catalog',
+  admTab: 'shop'
 };
 
-let catalog = JSON.parse(JSON.stringify(DEFAULT_DATA));
-const state = { step: 1, mode: 'plan', planIndex: -1, services: [] };
-const $ = s => document.querySelector(s);
-const dateInput = $('#date');
-const timeSelect = $('#time');
-const phoneInput = $('#phone');
-const STORAGE_KEY = 'oliveiraBarberBookings_v1';
+const todayISO = (() => {
+  const n = new Date();
+  return new Date(n.getTime() - n.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+})();
+$('#planBookDate').min = todayISO;
+$('#svcBookDate').min = todayISO;
 
-const now = new Date();
-dateInput.min = new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-
-function escapeHtml(s) {
+function esc(s) {
   return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 
-function parseTimeToMinutes(hhmm, fallback) {
-  const m = String(hhmm || '').match(/^(\d{1,2}):(\d{2})$/);
-  if (!m) return fallback;
-  return Number(m[1]) * 60 + Number(m[2]);
+function showMsg(selector, type, text) {
+  const el = $(selector);
+  if (!el) return;
+  el.className = 'msg ' + type;
+  el.textContent = text;
 }
 
-function parsePriceNumber(text) {
-  const cleaned = String(text || '').replace(/[^\d,.-]/g, '').replace(/\.(?=\d{3})/g, '').replace(',', '.');
-  const val = Number(cleaned);
-  return Number.isFinite(val) && /\d/.test(cleaned) ? val : null;
+function clearMsg(selector) {
+  const el = $(selector);
+  if (!el) return;
+  el.className = 'msg';
+  el.textContent = '';
 }
 
-function formatBRL(value) {
-  return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+function formatPhone(v) {
+  let d = String(v || '').replace(/\D/g, '');
+  if (d.startsWith('55') && (d.length === 12 || d.length === 13)) d = d.slice(2);
+  d = d.slice(0, 11);
+  if (!d) return '';
+  if (d.length <= 2) return '(' + d;
+  const ddd = d.slice(0, 2), num = d.slice(2);
+  if (num.length <= 5) return `(${ddd}) ${num}`;
+  return `(${ddd}) ${num.slice(0, 5)}-${num.slice(5, 9)}`;
 }
 
-function formatBrazilianPhone(value) {
-  let digits = String(value || '').replace(/\D/g, '');
-  if (digits.startsWith('55') && (digits.length === 12 || digits.length === 13)) digits = digits.slice(2);
-  digits = digits.slice(0, 11);
-  if (!digits) return '';
-  if (digits.length <= 2) return '(' + digits;
-  const ddd = digits.slice(0, 2);
-  const number = digits.slice(2);
-  if (number.length <= 5) return '(' + ddd + ') ' + number;
-  return '(' + ddd + ') ' + number.slice(0, 5) + '-' + number.slice(5, 9);
-}
+$('#signupPhone').addEventListener('input', e => { e.target.value = formatPhone(e.target.value); });
 
-phoneInput.addEventListener('input', () => {
-  phoneInput.value = formatBrazilianPhone(phoneInput.value);
-  phoneInput.setCustomValidity('');
-});
-
-phoneInput.addEventListener('blur', () => {
-  const digits = phoneInput.value.replace(/\D/g, '');
-  phoneInput.setCustomValidity(digits.length === 11 ? '' : 'Informe o DDD e os 9 dígitos do celular. Ex.: (21) 99999-9999.');
-});
-
-function readBookings() {
-  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
-  catch (e) { return []; }
-}
-
-function selectedDuration() {
-  if (state.mode === 'service' && state.services.length) {
-    return state.services.reduce((sum, i) => {
-      const item = catalog.services[i];
-      if (!item) return sum;
-      const t = String(item.duration || '');
-      const m = t.match(/(?:(\d+)\s*h(?:ora)?s?)?\s*(?:(\d+)\s*min)?/i);
-      const mins = m ? (Number(m[1] || 0) * 60 + Number(m[2] || 0)) : 30;
-      return sum + (mins || 30);
-    }, 0) || 30;
-  }
-  return 30;
-}
-
-function refreshTimes() {
-  const date = dateInput.value;
-  const bookings = readBookings();
-  const duration = selectedDuration();
-  const openingMinutes = parseTimeToMinutes(catalog.openingTime, 9 * 60);
-  const closingMinutes = parseTimeToMinutes(catalog.closingTime, 20 * 60);
-  const slotStep = Math.max(5, Number(catalog.slotStep) || 15);
-  const previous = timeSelect.value;
-
-  timeSelect.innerHTML = '<option value="">Selecione um horário</option>';
-  if (!date) {
-    $('#availabilityHint').textContent = 'Selecione uma data para consultar os horários registrados neste dispositivo.';
-    return;
-  }
-
-  let available = 0;
-  for (let start = openingMinutes; start + duration <= closingMinutes; start += slotStep) {
-    const hh = String(Math.floor(start / 60)).padStart(2, '0');
-    const mm = String(start % 60).padStart(2, '0');
-    const value = hh + ':' + mm;
-    const end = start + duration;
-    const conflict = bookings.some(b => b.date === date && start < Number(b.end) && end > Number(b.start));
-    const opt = document.createElement('option');
-    opt.value = value;
-    opt.textContent = value + (conflict ? ' — indisponível' : '');
-    opt.disabled = conflict;
-    timeSelect.appendChild(opt);
-    if (!conflict) available++;
-  }
-
-  if (previous && Array.from(timeSelect.options).some(o => o.value === previous && !o.disabled)) {
-    timeSelect.value = previous;
-  }
-  const openLabel = catalog.openingTime || '09:00';
-  const closeLabel = catalog.closingTime || '20:00';
-  $('#availabilityHint').textContent = `${available} horário(s) disponível(is) entre ${openLabel} e ${closeLabel}. A lista considera reservas salvas neste navegador.`;
-}
-
-dateInput.addEventListener('change', refreshTimes);
-timeSelect.addEventListener('focus', refreshTimes);
-
-function updateServiceHint() {
-  if (!state.services.length) {
-    $('#serviceHint').textContent = 'Nenhum serviço selecionado.';
-    return;
-  }
-  const selectedItems = state.services.map(i => catalog.services[i]).filter(Boolean);
-  let total = 0;
-  let hasConsult = false;
-  selectedItems.forEach(item => {
-    const num = parsePriceNumber(item.price);
-    if (num === null) hasConsult = true;
-    else total += num;
+document.querySelectorAll('[data-toggle-pass]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const inp = $('#' + btn.dataset.togglePass);
+    inp.type = inp.type === 'password' ? 'text' : 'password';
   });
-  const names = selectedItems.map(x => x.name).join(', ');
-  const totalText = total > 0
-    ? ` · Total estimado: ${formatBRL(total)}${hasConsult ? ' (+ itens a consultar)' : ''}`
-    : (hasConsult ? ' · Valor a consultar' : '');
-  $('#serviceHint').textContent = `Selecionados: ${names}${totalText}`;
+});
+
+function parseTimeMin(hhmm, fallback) {
+  const m = String(hhmm || '').match(/^(\d{1,2}):(\d{2})$/);
+  return m ? Number(m[1]) * 60 + Number(m[2]) : fallback;
 }
 
-function renderShopStatus() {
-  const isOpen = catalog.shopOpen !== false;
+function parseDurationMin(text) {
+  const m = String(text || '').match(/(?:(\d+)\s*h(?:ora)?s?)?\s*(?:(\d+)\s*min)?/i);
+  const mins = m ? (Number(m[1] || 0) * 60 + Number(m[2] || 0)) : 30;
+  return mins || 30;
+}
+
+function formatDateBR(iso) {
+  if (!iso) return '—';
+  const parts = String(iso).slice(0, 10).split('-');
+  return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : iso;
+}
+
+function isAdmin() {
+  return Boolean(state.profile && state.profile.role === 'admin');
+}
+
+function setView(v) {
+  if (v === 'admin' && !isAdmin()) v = state.user ? 'client' : 'auth';
+  if (v === 'client' && !state.user) v = 'auth';
+  state.view = v;
+  $('#viewAuth').hidden = v !== 'auth';
+  $('#viewClient').hidden = v !== 'client';
+  $('#viewCatalog').hidden = v !== 'catalog';
+  $('#viewAdmin').hidden = v !== 'admin';
+  renderTopBar();
+  renderShopStatusUI();
+  if (v === 'client') loadClientData();
+  if (v === 'admin') loadAdminData();
+}
+
+function renderTopBar() {
+  const chip = $('#userChip');
+  const nav = $('#navBtns');
+  nav.innerHTML = '';
+
+  const mkBtn = (label, cls, onClick) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'nav-btn ' + cls;
+    b.textContent = label;
+    b.addEventListener('click', onClick);
+    nav.appendChild(b);
+  };
+
+  if (!state.user) {
+    chip.innerHTML = '<span>Acesse sua conta de cliente ou administrador.</span>';
+    mkBtn('✂️ Planos e Serviços', state.view === 'catalog' ? 'active' : '', () => setView('catalog'));
+    mkBtn('👤 Entrar / Cadastrar', state.view === 'auth' ? 'active' : '', () => {
+      setAuthTab('login');
+      setView('auth');
+    });
+  } else {
+    const name = esc((state.profile && state.profile.full_name) || state.user.email);
+    const badge = isAdmin()
+      ? '<span class="role-badge admin">👑 Administrador</span>'
+      : '<span class="role-badge client">Cliente</span>';
+    chip.innerHTML = `<strong>${name}</strong> ${badge}`;
+
+    if (isAdmin()) {
+      mkBtn('🛡 Painel ADM', 'adm ' + (state.view === 'admin' ? 'active' : ''), () => setView('admin'));
+    }
+    mkBtn('💈 Meu Plano e Cortes', state.view === 'client' ? 'active' : '', () => setView('client'));
+    mkBtn('✂️ Planos e Serviços', state.view === 'catalog' ? 'active' : '', () => setView('catalog'));
+    mkBtn('Sair', 'danger', async () => {
+      await sb.auth.signOut();
+      state.user = null;
+      state.profile = null;
+      setView('auth');
+    });
+  }
+}
+
+function setAuthTab(tab) {
+  const isLogin = tab === 'login';
+  $('#tabLogin').classList.toggle('active', isLogin);
+  $('#tabSignup').classList.toggle('active', !isLogin);
+  $('#loginForm').hidden = !isLogin;
+  $('#signupForm').hidden = isLogin;
+  clearMsg('#loginMsg');
+  clearMsg('#signupMsg');
+}
+
+$('#tabLogin').addEventListener('click', () => setAuthTab('login'));
+$('#tabSignup').addEventListener('click', () => setAuthTab('signup'));
+
+$('#loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  clearMsg('#loginMsg');
+  const btn = $('#loginSubmit');
+  btn.disabled = true;
+  try {
+    const { data, error } = await sb.auth.signInWithPassword({
+      email: $('#loginEmail').value.trim(),
+      password: $('#loginPass').value
+    });
+    if (error) throw error;
+    await hydrateSession(data.session);
+    setView(isAdmin() ? 'admin' : 'client');
+  } catch (err) {
+    const msg = String(err.message || '');
+    if (/Email not confirmed/i.test(msg)) {
+      showMsg('#loginMsg', 'err', 'Seu e-mail ainda não foi confirmado. Abra seu e-mail e clique no link de confirmação enviado pelo sistema.');
+    } else if (/Invalid login credentials/i.test(msg)) {
+      showMsg('#loginMsg', 'err', 'E-mail ou senha incorretos. Se ainda não tem conta, clique em "CADASTRAR CLIENTE".');
+    } else {
+      showMsg('#loginMsg', 'err', 'Não foi possível entrar: ' + msg);
+    }
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+$('#signupForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  clearMsg('#signupMsg');
+  const phoneDigits = $('#signupPhone').value.replace(/\D/g, '');
+  if (phoneDigits.length < 10) {
+    showMsg('#signupMsg', 'err', 'Informe seu WhatsApp com DDD. Ex.: (21) 99999-9999.');
+    return;
+  }
+  const btn = $('#signupSubmit');
+  btn.disabled = true;
+  try {
+    const { data, error } = await sb.auth.signUp({
+      email: $('#signupEmail').value.trim(),
+      password: $('#signupPass').value,
+      options: {
+        emailRedirectTo: location.origin + location.pathname,
+        data: {
+          full_name: $('#signupName').value.trim(),
+          phone: $('#signupPhone').value.trim()
+        }
+      }
+    });
+    if (error) throw error;
+    if (data.session) {
+      await hydrateSession(data.session);
+      setView(isAdmin() ? 'admin' : 'client');
+    } else {
+      showMsg('#signupMsg', 'ok', 'Conta criada! Confira seu e-mail para confirmar o cadastro e depois clique em ENTRAR.');
+      $('#signupForm').reset();
+    }
+  } catch (err) {
+    showMsg('#signupMsg', 'err', 'Erro ao criar conta: ' + (err.message || 'tente novamente.'));
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+async function hydrateSession(session) {
+  state.user = session ? session.user : null;
+  state.profile = null;
+  if (state.user) {
+    const { data: prof } = await sb
+      .from('profiles')
+      .select('*')
+      .eq('id', state.user.id)
+      .maybeSingle();
+    if (prof) {
+      state.profile = prof;
+    } else {
+      state.profile = {
+        id: state.user.id,
+        email: state.user.email,
+        full_name: state.user.user_metadata?.full_name || '',
+        phone: state.user.user_metadata?.phone || '',
+        role: 'client'
+      };
+    }
+  }
+  renderTopBar();
+}
+
+function renderShopStatusUI() {
+  const isOpen = state.settings.shop_open !== false;
   const pill = $('#shopStatusPill');
   pill.className = 'status-pill ' + (isOpen ? 'open' : 'closed');
   pill.textContent = isOpen ? '● ABERTA PARA AGENDAMENTOS' : '● BARBEARIA FECHADA NO MOMENTO';
-  $('#closedPanel').hidden = isOpen;
-  $('#progressBar').hidden = !isOpen;
-  $('#booking').hidden = !isOpen;
-  $('#closedMessageText').textContent = catalog.closedMessage || DEFAULT_DATA.closedMessage;
-  const waNum = String(catalog.whatsapp || DEFAULT_DATA.whatsapp).replace(/\D/g, '');
-  $('#closedWhatsappLink').href = `https://wa.me/${waNum}?text=${encodeURIComponent('Olá! Vi que a barbearia está fechada no momento e gostaria de mais informações.')}`;
+
+  const showClosedBanner = !isOpen && state.view !== 'admin' && state.view !== 'auth';
+  $('#closedBanner').hidden = !showClosedBanner;
+  $('#closedMessageText').textContent = state.settings.closed_message || 'Estamos fechados no momento. Voltamos em breve!';
+  const waNum = String(state.settings.whatsapp || '5521969429363').replace(/\D/g, '');
+  $('#closedWaLink').href = `https://wa.me/${waNum}?text=${encodeURIComponent('Olá! Vi que a Oliveira Barber está fechada no momento e gostaria de mais informações.')}`;
+}
+
+async function loadPublicCatalog() {
+  const [setRes, planRes, svcRes] = await Promise.all([
+    sb.from('shop_settings').select('*').eq('id', 1).maybeSingle(),
+    sb.from('plans').select('*').eq('active', true).order('sort_order', { ascending: true }),
+    sb.from('services').select('*').eq('active', true).order('sort_order', { ascending: true })
+  ]);
+  if (setRes.data) state.settings = setRes.data;
+  if (planRes.data) state.plans = planRes.data;
+  if (svcRes.data) state.services = svcRes.data;
+  renderShopStatusUI();
+  renderCatalog();
 }
 
 function renderCatalog() {
-  renderShopStatus();
-  const plansGrid = $('#plansGrid');
-  plansGrid.innerHTML = '';
-  (catalog.plans || []).forEach((plan, i) => {
+  const plansEl = $('#catalogPlansGrid');
+  plansEl.innerHTML = '';
+  state.plans.forEach(plan => {
+    const card = document.createElement('div');
+    card.className = 'plan-card';
+    const cutsInfo = plan.monthly_cuts ? `${plan.monthly_cuts} cortes/mês` : 'Cortes ilimitados';
+    card.innerHTML = `
+      <div>
+        <div class="tag">${esc(plan.tag)}</div>
+        <h3>${esc(plan.name)}</h3>
+        <div class="price">${esc(plan.price)}</div>
+        <p>${esc(plan.description)}<br><small style="color:var(--light)">${esc(cutsInfo)}</small></p>
+      </div>
+      <button type="button" class="action primary" data-subscribe="${esc(plan.id)}">ASSINAR ESTE PLANO</button>
+    `;
+    card.querySelector('[data-subscribe]').addEventListener('click', () => handleSubscribePlan(plan));
+    plansEl.appendChild(card);
+  });
+
+  const svcEl = $('#catalogServicesGrid');
+  svcEl.innerHTML = '';
+  state.services.forEach(svc => {
+    const selected = state.selectedServiceIds.includes(svc.id);
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'plan' + (state.planIndex === i ? ' selected' : '');
+    btn.className = 'service-card' + (selected ? ' selected' : '');
     btn.innerHTML = `
-      <span class="tag">${escapeHtml(plan.tag)}</span>
-      <h3>${escapeHtml(plan.name)}</h3>
-      <div class="price">${escapeHtml(plan.price)}</div>
-      <p>${escapeHtml(plan.description)}</p>
+      <span class="check">${selected ? '✓' : ''}</span>
+      <strong>${esc(svc.name)}</strong>
+      <small><span>${esc(svc.price)}</span><span>${esc(svc.duration)}</span></small>
     `;
     btn.addEventListener('click', () => {
-      state.planIndex = i;
-      document.querySelectorAll('.plan').forEach((p, idx) => p.classList.toggle('selected', idx === i));
-      $('#planHint').textContent = `Selecionado: ${plan.name} — ${plan.price}`;
-      $('#next1').disabled = false;
-    });
-    plansGrid.appendChild(btn);
-  });
-
-  const serviceGrid = $('#serviceGrid');
-  serviceGrid.innerHTML = '';
-  (catalog.services || []).forEach((svc, i) => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    const isSel = state.services.includes(i);
-    btn.className = 'service' + (isSel ? ' selected' : '');
-    btn.innerHTML = `
-      <span class="check">${isSel ? '✓' : ''}</span>
-      <strong>${escapeHtml(svc.name)}</strong>
-      <small><span>${escapeHtml(svc.price)}</span><span>${escapeHtml(svc.duration)}</span></small>
-    `;
-    btn.addEventListener('click', () => {
-      const idx = state.services.indexOf(i);
-      if (idx >= 0) state.services.splice(idx, 1);
-      else state.services.push(i);
-      const selectedNow = state.services.includes(i);
-      btn.classList.toggle('selected', selectedNow);
-      btn.querySelector('.check').textContent = selectedNow ? '✓' : '';
-      updateServiceHint();
-      $('#next1').disabled = state.services.length === 0;
-    });
-    serviceGrid.appendChild(btn);
-  });
-}
-
-function setMode(mode) {
-  state.mode = mode;
-  state.planIndex = -1;
-  state.services = [];
-  document.querySelectorAll('.plan').forEach(b => b.classList.remove('selected'));
-  document.querySelectorAll('.service').forEach(b => {
-    b.classList.remove('selected');
-    b.querySelector('.check').textContent = '';
-  });
-  $('#plansArea').hidden = mode !== 'plan';
-  $('#servicesArea').hidden = mode !== 'service';
-  $('#choosePlans').classList.toggle('active', mode === 'plan');
-  $('#chooseServices').classList.toggle('active', mode === 'service');
-  $('#next1').disabled = true;
-  $('#planHint').textContent = 'Toque em um dos planos para selecioná-lo.';
-  $('#serviceHint').textContent = 'Nenhum serviço selecionado.';
-}
-
-$('#choosePlans').addEventListener('click', () => setMode('plan'));
-$('#chooseServices').addEventListener('click', () => setMode('service'));
-
-function showStep(n) {
-  state.step = n;
-  document.querySelectorAll('.stage').forEach((el, i) => el.hidden = i + 1 !== n);
-  [1, 2, 3].forEach(i => {
-    const el = $('#p' + i);
-    el.classList.toggle('active', i === n);
-    el.classList.toggle('done', i < n);
-    el.querySelector('.num').textContent = i < n ? '✓' : i;
-  });
-  if (n === 3) {
-    updateSummary();
-    refreshTimes();
-  }
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-}
-
-$('#next1').addEventListener('click', () => {
-  if ((state.mode === 'plan' && state.planIndex >= 0) || (state.mode === 'service' && state.services.length)) {
-    showStep(2);
-  }
-});
-
-$('#next2').addEventListener('click', () => {
-  const name = $('#name');
-  const phone = $('#phone');
-  if (!name.value.trim()) { name.focus(); name.reportValidity(); return; }
-  const phoneDigits = phone.value.replace(/\D/g, '');
-  if (phoneDigits.length !== 11) {
-    phone.setCustomValidity('Informe o DDD e os 9 dígitos do celular. Ex.: (21) 99999-9999.');
-    phone.focus();
-    phone.reportValidity();
-    return;
-  }
-  phone.setCustomValidity('');
-  showStep(3);
-});
-
-document.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', () => showStep(Number(b.dataset.back))));
-
-function selectedPlanLabel() {
-  const p = catalog.plans[state.planIndex];
-  return p ? `${p.name} — ${p.price}` : '';
-}
-
-function updateSummary() {
-  const name = $('#name').value.trim() || '—';
-  const choice = state.mode === 'plan'
-    ? '<strong>Plano:</strong> ' + escapeHtml(selectedPlanLabel())
-    : '<strong>Serviços:</strong> ' + state.services.map(i => {
-        const s = catalog.services[i];
-        return escapeHtml(`${s.name} — ${s.price}`);
-      }).join(', ');
-  $('#summary').innerHTML = choice + '<br><strong>Cliente:</strong> ' + escapeHtml(name) + '<br><strong>Contato:</strong> ' + escapeHtml($('#phone').value.trim());
-}
-
-$('#booking').addEventListener('submit', e => {
-  e.preventDefault();
-  if (!dateInput.value || !$('#time').value) {
-    dateInput.reportValidity();
-    $('#time').reportValidity();
-    return;
-  }
-  const d = {
-    name: $('#name').value.trim(),
-    phone: $('#phone').value.trim(),
-    email: $('#email').value.trim(),
-    date: dateInput.value,
-    time: $('#time').value,
-    message: $('#message').value.trim()
-  };
-  const start = Number(d.time.slice(0, 2)) * 60 + Number(d.time.slice(3, 5));
-  const end = start + selectedDuration();
-  const bookings = readBookings();
-  const conflict = bookings.some(b => b.date === d.date && start < Number(b.end) && end > Number(b.start));
-  if (conflict) {
-    $('#result').style.display = 'block';
-    $('#result').textContent = 'Esse horário acabou de ficar indisponível. Escolha outro horário.';
-    refreshTimes();
-    return;
-  }
-  bookings.push({ date: d.date, time: d.time, start, end, name: d.name, createdAt: new Date().toISOString() });
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(bookings));
-  } catch (err) {
-    $('#result').style.display = 'block';
-    $('#result').textContent = 'Não foi possível registrar o horário neste navegador. Tente novamente.';
-    return;
-  }
-  refreshTimes();
-
-  const serviceLabel = state.mode === 'plan'
-    ? selectedPlanLabel()
-    : state.services.map(i => `${catalog.services[i].name} (${catalog.services[i].price})`).join(', ');
-  const [year, month, day] = d.date.split('-');
-  const formattedDate = `${day}/${month}/${year}`;
-  const lines = [
-    '\u{1F525} *OLIVEIRA BARBER | AGENDAMENTO*',
-    '',
-    'Fala! Gostaria de reservar meu horário.',
-    '',
-    `\u{1F464} Nome: ${d.name}`,
-    `\u{1F4F1} WhatsApp: ${d.phone}`,
-    `\u2702\uFE0F Serviço: ${serviceLabel}`,
-    `\u{1F4C6} Data: ${formattedDate}`,
-    `\u23F0 Horário desejado: ${d.time}`
-  ];
-  if (d.email) lines.push(`\u2709\uFE0F E-mail: ${d.email}`);
-  if (d.message) lines.push(`\u{1F4DD} Observações: ${d.message}`);
-  lines.push('', 'Fico no aguardo da confirmação. \u{1F488}');
-
-  const whatsappNumber = String(catalog.whatsapp || DEFAULT_DATA.whatsapp).replace(/\D/g, '');
-  const url = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(lines.join('\n'))}`;
-  $('#result').style.display = 'block';
-  $('#result').textContent = 'Abrindo o WhatsApp para você revisar e enviar sua solicitação.';
-  window.open(url, '_blank', 'noopener');
-});
-
-async function loadCatalog() {
-  renderCatalog();
-  try {
-    const res = await fetch('dados.json?v=' + Date.now(), { cache: 'no-store' });
-    if (!res.ok) return;
-    const data = await res.json();
-    if (data && Array.isArray(data.plans) && Array.isArray(data.services)) {
-      catalog = { ...DEFAULT_DATA, ...data };
+      const idx = state.selectedServiceIds.indexOf(svc.id);
+      if (idx >= 0) state.selectedServiceIds.splice(idx, 1);
+      else state.selectedServiceIds.push(svc.id);
       renderCatalog();
-    }
-  } catch (err) {
-    // Mantém DEFAULT_DATA como fallback (ex.: abertura direta via file://)
+    });
+    svcEl.appendChild(btn);
+  });
+
+  const chosen = state.services.filter(s => state.selectedServiceIds.includes(s.id));
+  $('#serviceSelectHint').textContent = chosen.length
+    ? 'Selecionados: ' + chosen.map(s => `${s.name} (${s.price})`).join(', ')
+    : 'Nenhum serviço selecionado.';
+  $('#avulsoFormWrap').hidden = chosen.length === 0 || state.settings.shop_open === false;
+}
+
+async function handleSubscribePlan(plan) {
+  clearMsg('#catalogPlanMsg');
+  if (!state.user) {
+    setAuthTab('signup');
+    setView('auth');
+    showMsg('#signupMsg', 'info', `Crie sua conta (ou clique em ENTRAR) para assinar o ${plan.name}.`);
+    return;
+  }
+
+  const { data: existing } = await sb
+    .from('subscriptions')
+    .select('id, status, plan_name')
+    .eq('user_id', state.user.id)
+    .in('status', ['pending_payment', 'active']);
+
+  if (existing && existing.length > 0) {
+    const cur = existing[0];
+    setView('client');
+    showMsg('#catalogPlanMsg', 'info', `Você já possui o plano ${cur.plan_name} (${cur.status === 'active' ? 'ativo' : 'aguardando pagamento'}).`);
+    return;
+  }
+
+  const { error } = await sb.from('subscriptions').insert({
+    user_id: state.user.id,
+    plan_id: plan.id,
+    plan_name: plan.name,
+    plan_price: plan.price,
+    cuts_limit: plan.monthly_cuts,
+    status: 'pending_payment'
+  });
+
+  if (error) {
+    showMsg('#catalogPlanMsg', 'err', 'Não foi possível solicitar o plano: ' + error.message);
+    return;
+  }
+  setView('client');
+}
+
+async function populateTimeSelect(dateStr, selectEl, durationMin) {
+  selectEl.innerHTML = '<option value="">Selecione um horário</option>';
+  if (!dateStr) return;
+
+  const { data: busy } = await sb
+    .from('busy_slots')
+    .select('appointment_time, duration_minutes')
+    .eq('appointment_date', dateStr);
+
+  const busyRanges = (busy || []).map(b => {
+    const s = parseTimeMin(b.appointment_time, 0);
+    return { start: s, end: s + (Number(b.duration_minutes) || 30) };
+  });
+
+  const openMin = parseTimeMin(state.settings.opening_time, 9 * 60);
+  const closeMin = parseTimeMin(state.settings.closing_time, 20 * 60);
+  const step = Math.max(5, Number(state.settings.slot_step) || 15);
+
+  let available = 0;
+  for (let start = openMin; start + durationMin <= closeMin; start += step) {
+    const end = start + durationMin;
+    const conflict = busyRanges.some(b => start < b.end && end > b.start);
+    const hh = String(Math.floor(start / 60)).padStart(2, '0');
+    const mm = String(start % 60).padStart(2, '0');
+    const val = `${hh}:${mm}`;
+    const opt = document.createElement('option');
+    opt.value = val;
+    opt.textContent = val + (conflict ? ' — ocupado' : '');
+    opt.disabled = conflict;
+    selectEl.appendChild(opt);
+    if (!conflict) available++;
+  }
+  if (available === 0) {
+    const opt = document.createElement('option');
+    opt.value = '';
+    opt.textContent = 'Sem horários livres nesta data';
+    opt.disabled = true;
+    selectEl.appendChild(opt);
   }
 }
 
-loadCatalog();
+$('#planBookDate').addEventListener('change', e => populateTimeSelect(e.target.value, $('#planBookTime'), 30));
+$('#svcBookDate').addEventListener('change', e => {
+  const chosen = state.services.filter(s => state.selectedServiceIds.includes(s.id));
+  const totalDur = chosen.reduce((sum, s) => sum + parseDurationMin(s.duration), 0) || 30;
+  populateTimeSelect(e.target.value, $('#svcBookTime'), totalDur);
+});
+
+async function loadClientData() {
+  if (!state.user) return;
+  const [subRes, appRes] = await Promise.all([
+    sb.from('subscriptions').select('*').eq('user_id', state.user.id).order('created_at', { ascending: false }),
+    sb.from('appointments').select('*').eq('user_id', state.user.id).order('appointment_date', { ascending: false }).order('appointment_time', { ascending: false })
+  ]);
+  state.clientSubscriptions = subRes.data || [];
+  state.clientAppointments = appRes.data || [];
+  renderClientArea();
+}
+
+function getActiveSub() {
+  const now = Date.now();
+  return state.clientSubscriptions.find(s =>
+    s.status === 'active' &&
+    (!s.expires_at || new Date(s.expires_at).getTime() > now) &&
+    (s.cuts_limit === null || s.cuts_used < s.cuts_limit)
+  );
+}
+
+function renderClientArea() {
+  const area = $('#clientSubArea');
+  const activeSub = getActiveSub();
+  const pendingSub = state.clientSubscriptions.find(s => s.status === 'pending_payment');
+  const latestSub = activeSub || pendingSub || state.clientSubscriptions[0];
+  const waNum = String(state.settings.whatsapp || '5521969429363').replace(/\D/g, '');
+  const clientName = (state.profile && state.profile.full_name) || state.user.email;
+
+  if (!latestSub) {
+    area.innerHTML = `
+      <div class="sub-box">
+        <p style="margin:0 0 12px;color:#d6ccb7">Você ainda não assinou nenhum plano.</p>
+        <button type="button" class="action primary" id="goPlansBtn">VER PLANOS DISPONÍVEIS</button>
+      </div>
+    `;
+    $('#goPlansBtn').addEventListener('click', () => setView('catalog'));
+    $('#planBookingPanel').hidden = true;
+  } else if (activeSub) {
+    const limitText = activeSub.cuts_limit === null
+      ? `Cortes ilimitados · Já utilizados: ${activeSub.cuts_used}`
+      : `Cortes usados: ${activeSub.cuts_used} de ${activeSub.cuts_limit} (restam ${Math.max(0, activeSub.cuts_limit - activeSub.cuts_used)})`;
+    const expText = activeSub.expires_at ? `Válido até ${formatDateBR(activeSub.expires_at)}` : 'Sem data de expiração';
+    area.innerHTML = `
+      <div class="sub-box active">
+        <span class="status-tag active">✅ Plano pago e ativo</span>
+        <h3 style="font-size:19px;margin:4px 0 6px">${esc(activeSub.plan_name)} — ${esc(activeSub.plan_price)}</h3>
+        <div class="list-meta">${esc(limitText)}<br>${esc(expText)}</div>
+      </div>
+    `;
+    $('#planBookingPanel').hidden = state.settings.shop_open === false;
+  } else if (pendingSub) {
+    const waText = `Olá! Sou ${clientName} (${state.user.email}). Acabei de solicitar o ${pendingSub.plan_name} (${pendingSub.plan_price}) no site da Oliveira Barber e estou enviando o comprovante de pagamento para liberar meus cortes.`;
+    const pixBlock = state.settings.pix_key
+      ? `<div class="pix-box"><div><small style="color:#aaa;display:block">Chave Pix da barbearia:</small><span class="pix-code" id="pixCodeText">${esc(state.settings.pix_key)}</span></div><button type="button" class="mini-btn ok" id="copyPixBtn">Copiar Pix</button></div>`
+      : '';
+    area.innerHTML = `
+      <div class="sub-box pending">
+        <span class="status-tag pending">⏳ Aguardando confirmação do pagamento</span>
+        <h3 style="font-size:19px;margin:4px 0 6px">${esc(pendingSub.plan_name)} — ${esc(pendingSub.plan_price)}</h3>
+        <p class="hint" style="margin:6px 0 10px;color:#e3d7be">Faça o pagamento do plano e envie o comprovante. Assim que o administrador confirmar, o calendário abaixo libera automaticamente para você marcar seus cortes!</p>
+        ${pixBlock}
+        <div class="actions">
+          <a class="action primary" href="https://wa.me/${waNum}?text=${encodeURIComponent(waText)}" target="_blank" rel="noopener noreferrer">ENVIAR COMPROVANTE NO WHATSAPP ↗</a>
+        </div>
+      </div>
+    `;
+    const copyBtn = $('#copyPixBtn');
+    if (copyBtn) {
+      copyBtn.addEventListener('click', () => {
+        navigator.clipboard?.writeText(state.settings.pix_key);
+        copyBtn.textContent = 'Copiado ✓';
+      });
+    }
+    $('#planBookingPanel').hidden = true;
+  } else {
+    const stLabel = latestSub.status === 'active'
+      ? 'Limite de cortes atingido / expirado'
+      : (latestSub.status === 'expired' ? 'Plano expirado' : 'Plano cancelado');
+    area.innerHTML = `
+      <div class="sub-box">
+        <span class="status-tag expired">${esc(stLabel)}</span>
+        <h3>${esc(latestSub.plan_name)} — ${esc(latestSub.plan_price)}</h3>
+        <p class="hint">Para continuar agendando pelo plano, assine ou renove um plano.</p>
+        <div class="actions"><button type="button" class="action primary" id="renewGoPlans">ESCOLHER NOVO PLANO</button></div>
+      </div>
+    `;
+    $('#renewGoPlans').addEventListener('click', () => setView('catalog'));
+    $('#planBookingPanel').hidden = true;
+  }
+
+  // Lista de agendamentos do cliente
+  const list = $('#clientAppointmentsList');
+  if (!state.clientAppointments.length) {
+    list.innerHTML = '<p class="hint">Você ainda não marcou nenhum corte.</p>';
+    return;
+  }
+  list.innerHTML = '';
+  state.clientAppointments.forEach(a => {
+    const statusMap = { scheduled: 'Agendado', completed: 'Concluído', cancelled: 'Cancelado' };
+    const card = document.createElement('div');
+    card.className = 'list-card';
+    card.innerHTML = `
+      <div class="list-row">
+        <div>
+          <span class="status-tag ${esc(a.status)}">${esc(statusMap[a.status] || a.status)}</span>
+          <div><strong>${esc(formatDateBR(a.appointment_date))} às ${esc(a.appointment_time)}</strong></div>
+          <div class="list-meta">${esc(a.service_label)}${a.notes ? '<br>Obs.: ' + esc(a.notes) : ''}</div>
+        </div>
+        ${a.status === 'scheduled' ? `<button type="button" class="mini-btn danger" data-cancel-app="${esc(a.id)}">Cancelar</button>` : ''}
+      </div>
+    `;
+    const cancelBtn = card.querySelector('[data-cancel-app]');
+    if (cancelBtn) {
+      cancelBtn.addEventListener('click', async () => {
+        if (!confirm('Deseja cancelar este agendamento?')) return;
+        const { error } = await sb.from('appointments').update({ status: 'cancelled' }).eq('id', a.id);
+        if (error) alert('Erro ao cancelar: ' + error.message);
+        else loadClientData();
+      });
+    }
+    list.appendChild(card);
+  });
+}
+
+$('#refreshClientBtn').addEventListener('click', async () => {
+  await loadPublicCatalog();
+  await loadClientData();
+});
+
+$('#planBookingForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  clearMsg('#planBookMsg');
+  const activeSub = getActiveSub();
+  if (!activeSub) {
+    showMsg('#planBookMsg', 'err', 'Você precisa de um plano pago e ativo para marcar por aqui.');
+    return;
+  }
+  const date = $('#planBookDate').value;
+  const time = $('#planBookTime').value;
+  if (!date || !time) return;
+
+  const btn = $('#planBookSubmit');
+  btn.disabled = true;
+  try {
+    const { error } = await sb.from('appointments').insert({
+      user_id: state.user.id,
+      subscription_id: activeSub.id,
+      booking_type: 'plan',
+      service_label: `${activeSub.plan_name} (Corte do plano)`,
+      appointment_date: date,
+      appointment_time: time,
+      duration_minutes: 30,
+      notes: $('#planBookNotes').value.trim(),
+      status: 'scheduled'
+    });
+    if (error) throw error;
+    showMsg('#planBookMsg', 'ok', `Corte confirmado para ${formatDateBR(date)} às ${time}!`);
+    $('#planBookingForm').reset();
+    $('#planBookTime').innerHTML = '<option value="">Selecione a data primeiro</option>';
+    await loadClientData();
+  } catch (err) {
+    showMsg('#planBookMsg', 'err', 'Não foi possível agendar: ' + err.message);
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+$('#serviceBookingForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  clearMsg('#svcBookMsg');
+  if (!state.user) {
+    setAuthTab('login');
+    setView('auth');
+    showMsg('#loginMsg', 'info', 'Entre na sua conta (ou cadastre-se) para confirmar o agendamento avulso.');
+    return;
+  }
+  const chosen = state.services.filter(s => state.selectedServiceIds.includes(s.id));
+  if (!chosen.length) return;
+  const date = $('#svcBookDate').value;
+  const time = $('#svcBookTime').value;
+  const totalDur = chosen.reduce((sum, s) => sum + parseDurationMin(s.duration), 0) || 30;
+  const label = chosen.map(s => `${s.name} (${s.price})`).join(', ');
+
+  const btn = $('#svcBookSubmit');
+  btn.disabled = true;
+  try {
+    const { error } = await sb.from('appointments').insert({
+      user_id: state.user.id,
+      booking_type: 'service',
+      service_label: label,
+      appointment_date: date,
+      appointment_time: time,
+      duration_minutes: totalDur,
+      notes: $('#svcBookNotes').value.trim(),
+      status: 'scheduled'
+    });
+    if (error) throw error;
+    state.selectedServiceIds = [];
+    $('#serviceBookingForm').reset();
+    renderCatalog();
+    setView('client');
+  } catch (err) {
+    showMsg('#svcBookMsg', 'err', 'Erro ao agendar serviço: ' + err.message);
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+/* ==================== PAINEL DO ADMINISTRADOR ==================== */
+document.querySelectorAll('[data-adm-tab]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    state.admTab = btn.dataset.admTab;
+    document.querySelectorAll('[data-adm-tab]').forEach(b => b.classList.toggle('active', b === btn));
+    $('#admTabShop').hidden = state.admTab !== 'shop';
+    $('#admTabSubs').hidden = state.admTab !== 'subs';
+    $('#admTabAppts').hidden = state.admTab !== 'appts';
+    $('#admTabPrices').hidden = state.admTab !== 'prices';
+  });
+});
+
+async function loadAdminData() {
+  if (!isAdmin()) return;
+  await loadPublicCatalog();
+  const [profRes, subRes, appRes] = await Promise.all([
+    sb.from('profiles').select('*').order('created_at', { ascending: false }),
+    sb.from('subscriptions').select('*').order('created_at', { ascending: false }),
+    sb.from('appointments').select('*').order('appointment_date', { ascending: false }).order('appointment_time', { ascending: false })
+  ]);
+  state.adminProfiles = profRes.data || [];
+  state.adminSubs = subRes.data || [];
+  state.adminAppts = appRes.data || [];
+  state.admEditPlans = JSON.parse(JSON.stringify(state.plans));
+  state.admEditServices = JSON.parse(JSON.stringify(state.services));
+  state.deletedPlanIds = [];
+  state.deletedServiceIds = [];
+  renderAdminShop();
+  renderAdminSubs();
+  renderAdminAppts();
+  renderAdminPrices();
+}
+
+$('#refreshAdminBtn').addEventListener('click', loadAdminData);
+
+function renderAdminShop() {
+  const isOpen = state.settings.shop_open !== false;
+  const box = $('#admShopBox');
+  box.className = 'shop-box ' + (isOpen ? 'is-open' : 'is-closed');
+  $('#admShopTitle').textContent = isOpen ? '🟢 BARBEARIA ABERTA' : '🔴 BARBEARIA FECHADA';
+  $('#admShopSub').textContent = isOpen
+    ? 'Clientes podem fazer agendamentos agora.'
+    : 'Agendamentos pausados. O aviso de fechada aparece para os clientes.';
+  const btn = $('#admToggleShopBtn');
+  btn.className = 'action ' + (isOpen ? 'red-btn' : 'green-btn');
+  btn.textContent = isOpen ? '🔴 FECHAR LOJA AGORA' : '🟢 ABRIR LOJA AGORA';
+
+  $('#admClosedMsg').value = state.settings.closed_message || '';
+  $('#admPixKey').value = state.settings.pix_key || '';
+  $('#admWhatsapp').value = state.settings.whatsapp || '';
+  $('#admOpenTime').value = state.settings.opening_time || '09:00';
+  $('#admCloseTime').value = state.settings.closing_time || '20:00';
+  $('#admSlotStep').value = state.settings.slot_step || 15;
+}
+
+$('#admToggleShopBtn').addEventListener('click', async () => {
+  clearMsg('#admShopMsg');
+  const nextOpen = !(state.settings.shop_open !== false);
+  const { data, error } = await sb
+    .from('shop_settings')
+    .update({ shop_open: nextOpen, updated_at: new Date().toISOString() })
+    .eq('id', 1)
+    .select()
+    .single();
+  if (error) {
+    showMsg('#admShopMsg', 'err', 'Erro ao alterar status da loja: ' + error.message);
+    return;
+  }
+  state.settings = data;
+  renderAdminShop();
+  renderShopStatusUI();
+  showMsg('#admShopMsg', 'ok', nextOpen ? 'Loja ABERTA agora para todos os clientes!' : 'Loja FECHADA agora! Agendamentos pausados.');
+});
+
+$('#admSaveShopBtn').addEventListener('click', async () => {
+  clearMsg('#admShopMsg');
+  const { data, error } = await sb
+    .from('shop_settings')
+    .update({
+      closed_message: $('#admClosedMsg').value.trim() || 'Estamos fechados no momento. Voltamos em breve!',
+      pix_key: $('#admPixKey').value.trim(),
+      whatsapp: $('#admWhatsapp').value.replace(/\D/g, '') || '5521969429363',
+      opening_time: $('#admOpenTime').value || '09:00',
+      closing_time: $('#admCloseTime').value || '20:00',
+      slot_step: Math.max(5, Number($('#admSlotStep').value) || 15),
+      updated_at: new Date().toISOString()
+    })
+    .eq('id', 1)
+    .select()
+    .single();
+  if (error) {
+    showMsg('#admShopMsg', 'err', 'Erro ao salvar configurações: ' + error.message);
+    return;
+  }
+  state.settings = data;
+  renderShopStatusUI();
+  showMsg('#admShopMsg', 'ok', 'Configurações salvas e aplicadas no site em tempo real!');
+});
+
+function profileById(uid) {
+  return state.adminProfiles.find(p => p.id === uid) || { full_name: 'Cliente', email: '', phone: '' };
+}
+
+function renderAdminSubs() {
+  const clientSel = $('#admAssignClient');
+  clientSel.innerHTML = '<option value="">Selecione um cliente</option>';
+  state.adminProfiles.forEach(p => {
+    const opt = document.createElement('option');
+    opt.value = p.id;
+    opt.textContent = `${p.full_name || p.email} (${p.phone || p.email})`;
+    clientSel.appendChild(opt);
+  });
+
+  const planSel = $('#admAssignPlan');
+  planSel.innerHTML = '<option value="">Selecione um plano</option>';
+  state.plans.forEach(pl => {
+    const opt = document.createElement('option');
+    opt.value = pl.id;
+    opt.textContent = `${pl.name} — ${pl.price}`;
+    planSel.appendChild(opt);
+  });
+
+  const list = $('#admSubsList');
+  if (!state.adminSubs.length) {
+    list.innerHTML = '<p class="hint">Nenhuma assinatura solicitada ainda.</p>';
+    return;
+  }
+
+  // Pendentes primeiro, depois ativas
+  const order = { pending_payment: 0, active: 1, expired: 2, cancelled: 3 };
+  const sorted = [...state.adminSubs].sort((a, b) => (order[a.status] ?? 9) - (order[b.status] ?? 9));
+
+  list.innerHTML = '';
+  sorted.forEach(s => {
+    const prof = profileById(s.user_id);
+    const statusLabel = {
+      pending_payment: '⏳ Aguardando pagamento',
+      active: '✅ Ativo (Pago)',
+      expired: 'Expirado',
+      cancelled: 'Cancelado'
+    }[s.status] || s.status;
+    const cutsTxt = s.cuts_limit === null ? `Ilimitado (${s.cuts_used} usados)` : `${s.cuts_used} / ${s.cuts_limit} cortes`;
+    const card = document.createElement('div');
+    card.className = 'list-card';
+    card.innerHTML = `
+      <div class="list-row">
+        <div>
+          <span class="status-tag ${s.status === 'pending_payment' ? 'pending' : esc(s.status)}">${esc(statusLabel)}</span>
+          <div><strong>${esc(prof.full_name || prof.email)}</strong> · ${esc(s.plan_name)} (${esc(s.plan_price)})</div>
+          <div class="list-meta">
+            WhatsApp: ${esc(prof.phone || '—')} · E-mail: ${esc(prof.email)}<br>
+            Cortes: ${esc(cutsTxt)}${s.expires_at ? ' · Vence em ' + esc(formatDateBR(s.expires_at)) : ''}
+          </div>
+        </div>
+        <div class="nav-btns">
+          ${s.status === 'pending_payment' ? `<button type="button" class="mini-btn ok" data-activate="${esc(s.id)}">✅ Confirmar pagamento</button>` : ''}
+          ${s.status === 'active' ? `<button type="button" class="mini-btn" data-renew="${esc(s.id)}">↻ Renovar 30d</button>` : ''}
+          ${s.status !== 'cancelled' ? `<button type="button" class="mini-btn danger" data-cancel-sub="${esc(s.id)}">Cancelar</button>` : ''}
+        </div>
+      </div>
+    `;
+    const actBtn = card.querySelector('[data-activate]');
+    if (actBtn) {
+      actBtn.addEventListener('click', async () => {
+        const exp = new Date(Date.now() + 30 * 86400000).toISOString();
+        const { error } = await sb.from('subscriptions').update({
+          status: 'active',
+          paid_at: new Date().toISOString(),
+          expires_at: exp
+        }).eq('id', s.id);
+        if (error) showMsg('#admSubsMsg', 'err', error.message);
+        else { showMsg('#admSubsMsg', 'ok', `Plano de ${prof.full_name || prof.email} ativado por 30 dias!`); loadAdminData(); }
+      });
+    }
+    const renBtn = card.querySelector('[data-renew]');
+    if (renBtn) {
+      renBtn.addEventListener('click', async () => {
+        const exp = new Date(Date.now() + 30 * 86400000).toISOString();
+        const { error } = await sb.from('subscriptions').update({
+          status: 'active',
+          cuts_used: 0,
+          paid_at: new Date().toISOString(),
+          expires_at: exp
+        }).eq('id', s.id);
+        if (error) showMsg('#admSubsMsg', 'err', error.message);
+        else { showMsg('#admSubsMsg', 'ok', 'Plano renovado por +30 dias com cortes zerados!'); loadAdminData(); }
+      });
+    }
+    const canBtn = card.querySelector('[data-cancel-sub]');
+    if (canBtn) {
+      canBtn.addEventListener('click', async () => {
+        if (!confirm('Cancelar este plano?')) return;
+        const { error } = await sb.from('subscriptions').update({ status: 'cancelled' }).eq('id', s.id);
+        if (error) showMsg('#admSubsMsg', 'err', error.message);
+        else { showMsg('#admSubsMsg', 'info', 'Plano cancelado.'); loadAdminData(); }
+      });
+    }
+    list.appendChild(card);
+  });
+}
+
+$('#admAssignBtn').addEventListener('click', async () => {
+  clearMsg('#admSubsMsg');
+  const uid = $('#admAssignClient').value;
+  const pid = $('#admAssignPlan').value;
+  if (!uid || !pid) {
+    showMsg('#admSubsMsg', 'err', 'Selecione o cliente e o plano.');
+    return;
+  }
+  const plan = state.plans.find(p => p.id === pid);
+  const exp = new Date(Date.now() + 30 * 86400000).toISOString();
+  const { error } = await sb.from('subscriptions').insert({
+    user_id: uid,
+    plan_id: plan.id,
+    plan_name: plan.name,
+    plan_price: plan.price,
+    cuts_limit: plan.monthly_cuts,
+    cuts_used: 0,
+    status: 'active',
+    paid_at: new Date().toISOString(),
+    expires_at: exp
+  });
+  if (error) showMsg('#admSubsMsg', 'err', error.message);
+  else { showMsg('#admSubsMsg', 'ok', `Plano ${plan.name} ativado com sucesso!`); loadAdminData(); }
+});
+
+function renderAdminAppts() {
+  const filterDate = $('#admFilterDate').value;
+  const list = $('#admApptsList');
+  const rows = filterDate
+    ? state.adminAppts.filter(a => a.appointment_date === filterDate)
+    : state.adminAppts;
+
+  if (!rows.length) {
+    list.innerHTML = '<p class="hint">Nenhum agendamento encontrado.</p>';
+    return;
+  }
+  list.innerHTML = '';
+  rows.forEach(a => {
+    const prof = profileById(a.user_id);
+    const statusMap = { scheduled: 'Agendado', completed: 'Concluído', cancelled: 'Cancelado' };
+    const card = document.createElement('div');
+    card.className = 'list-card';
+    card.innerHTML = `
+      <div class="list-row">
+        <div>
+          <span class="status-tag ${esc(a.status)}">${esc(statusMap[a.status] || a.status)}</span>
+          <div><strong>${esc(formatDateBR(a.appointment_date))} às ${esc(a.appointment_time)}</strong> — ${esc(prof.full_name || prof.email)}</div>
+          <div class="list-meta">
+            ${esc(a.service_label)}<br>
+            WhatsApp: ${esc(prof.phone || '—')}${a.notes ? ' · Obs.: ' + esc(a.notes) : ''}
+          </div>
+        </div>
+        <div class="nav-btns">
+          ${a.status === 'scheduled' ? `<button type="button" class="mini-btn ok" data-done="${esc(a.id)}">✓ Concluir</button>` : ''}
+          ${a.status === 'scheduled' ? `<button type="button" class="mini-btn danger" data-can="${esc(a.id)}">Cancelar</button>` : ''}
+        </div>
+      </div>
+    `;
+    const doneBtn = card.querySelector('[data-done]');
+    if (doneBtn) {
+      doneBtn.addEventListener('click', async () => {
+        await sb.from('appointments').update({ status: 'completed' }).eq('id', a.id);
+        loadAdminData();
+      });
+    }
+    const canBtn = card.querySelector('[data-can]');
+    if (canBtn) {
+      canBtn.addEventListener('click', async () => {
+        if (!confirm('Cancelar este agendamento?')) return;
+        await sb.from('appointments').update({ status: 'cancelled' }).eq('id', a.id);
+        loadAdminData();
+      });
+    }
+    list.appendChild(card);
+  });
+}
+
+$('#admFilterDate').addEventListener('change', renderAdminAppts);
+$('#admClearDateBtn').addEventListener('click', () => { $('#admFilterDate').value = ''; renderAdminAppts(); });
+
+function renderAdminPrices() {
+  const pBox = $('#admPlansEditor');
+  pBox.innerHTML = '';
+  state.admEditPlans.forEach((p, i) => {
+    const card = document.createElement('div');
+    card.className = 'list-card';
+    card.innerHTML = `
+      <div class="list-row" style="margin-bottom:8px">
+        <strong style="color:var(--light);font-size:12px">PLANO #${i + 1}</strong>
+        <button type="button" class="mini-btn danger" data-rm-plan="${i}">Remover</button>
+      </div>
+      <div class="field-grid">
+        <div class="field"><label>Nome</label><input data-pf="name" value="${esc(p.name)}"></div>
+        <div class="field"><label>Valor</label><input data-pf="price" value="${esc(p.price)}"></div>
+        <div class="field"><label>Selo</label><input data-pf="tag" value="${esc(p.tag)}"></div>
+        <div class="field"><label>Cortes/mês (vazio = ilimitado)</label><input data-pf="monthly_cuts" type="number" min="1" value="${p.monthly_cuts ?? ''}"></div>
+        <div class="field full"><label>Descrição</label><input data-pf="description" value="${esc(p.description)}"></div>
+      </div>
+    `;
+    card.querySelectorAll('[data-pf]').forEach(inp => {
+      inp.addEventListener('input', () => {
+        const f = inp.dataset.pf;
+        state.admEditPlans[i][f] = f === 'monthly_cuts' ? (inp.value ? Number(inp.value) : null) : inp.value;
+      });
+    });
+    card.querySelector('[data-rm-plan]').addEventListener('click', () => {
+      if (p.id) state.deletedPlanIds.push(p.id);
+      state.admEditPlans.splice(i, 1);
+      renderAdminPrices();
+    });
+    pBox.appendChild(card);
+  });
+
+  const sBox = $('#admServicesEditor');
+  sBox.innerHTML = '';
+  state.admEditServices.forEach((s, i) => {
+    const card = document.createElement('div');
+    card.className = 'list-card';
+    card.innerHTML = `
+      <div class="list-row" style="margin-bottom:8px">
+        <strong style="color:var(--light);font-size:12px">SERVIÇO #${i + 1}</strong>
+        <button type="button" class="mini-btn danger" data-rm-svc="${i}">Remover</button>
+      </div>
+      <div class="field-grid-3">
+        <div class="field"><label>Nome</label><input data-sf="name" value="${esc(s.name)}"></div>
+        <div class="field"><label>Valor</label><input data-sf="price" value="${esc(s.price)}"></div>
+        <div class="field"><label>Duração</label><input data-sf="duration" value="${esc(s.duration)}"></div>
+      </div>
+    `;
+    card.querySelectorAll('[data-sf]').forEach(inp => {
+      inp.addEventListener('input', () => { state.admEditServices[i][inp.dataset.sf] = inp.value; });
+    });
+    card.querySelector('[data-rm-svc]').addEventListener('click', () => {
+      if (s.id) state.deletedServiceIds.push(s.id);
+      state.admEditServices.splice(i, 1);
+      renderAdminPrices();
+    });
+    sBox.appendChild(card);
+  });
+}
+
+$('#admAddPlanBtn').addEventListener('click', () => {
+  state.admEditPlans.push({ tag: 'NOVO PLANO', name: 'NOVO PLANO', price: 'R$ 0,00', description: '', monthly_cuts: 4 });
+  renderAdminPrices();
+});
+
+$('#admAddServiceBtn').addEventListener('click', () => {
+  state.admEditServices.push({ name: 'Novo serviço', price: 'R$ 0,00', duration: '30 min' });
+  renderAdminPrices();
+});
+
+$('#admSavePricesBtn').addEventListener('click', async () => {
+  clearMsg('#admPricesMsg');
+  const btn = $('#admSavePricesBtn');
+  btn.disabled = true;
+  try {
+    for (const id of state.deletedPlanIds) {
+      const { error } = await sb.from('plans').delete().eq('id', id);
+      if (error) throw error;
+    }
+    for (let i = 0; i < state.admEditPlans.length; i++) {
+      const p = state.admEditPlans[i];
+      const row = {
+        tag: String(p.tag || '').trim(),
+        name: String(p.name || '').trim() || 'PLANO',
+        price: String(p.price || '').trim() || 'R$ 0,00',
+        description: String(p.description || '').trim(),
+        monthly_cuts: p.monthly_cuts ? Number(p.monthly_cuts) : null,
+        sort_order: i + 1,
+        active: true
+      };
+      if (p.id) {
+        const { error } = await sb.from('plans').update(row).eq('id', p.id);
+        if (error) throw error;
+      } else {
+        const { error } = await sb.from('plans').insert(row);
+        if (error) throw error;
+      }
+    }
+
+    for (const id of state.deletedServiceIds) {
+      const { error } = await sb.from('services').delete().eq('id', id);
+      if (error) throw error;
+    }
+    for (let i = 0; i < state.admEditServices.length; i++) {
+      const s = state.admEditServices[i];
+      const row = {
+        name: String(s.name || '').trim() || 'Serviço',
+        price: String(s.price || '').trim() || 'Consultar',
+        duration: String(s.duration || '').trim() || '30 min',
+        sort_order: i + 1,
+        active: true
+      };
+      if (s.id) {
+        const { error } = await sb.from('services').update(row).eq('id', s.id);
+        if (error) throw error;
+      } else {
+        const { error } = await sb.from('services').insert(row);
+        if (error) throw error;
+      }
+    }
+
+    await loadAdminData();
+    showMsg('#admPricesMsg', 'ok', 'Todos os preços, planos e serviços foram atualizados no site!');
+  } catch (err) {
+    showMsg('#admPricesMsg', 'err', 'Erro ao salvar preços: ' + err.message);
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+/* ==================== INICIALIZAÇÃO ==================== */
+async function init() {
+  await loadPublicCatalog();
+  const { data: { session } } = await sb.auth.getSession();
+  await hydrateSession(session);
+  if (location.hash === '#entrar' || location.hash === '#adm') {
+    if (state.user) setView(isAdmin() ? 'admin' : 'client');
+    else setView('auth');
+  } else if (state.user) {
+    setView(isAdmin() ? 'admin' : 'client');
+  } else {
+    setView('catalog');
+  }
+}
+
+init();
 </script>
 </body>
 </html>

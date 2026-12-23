@@ -81,6 +81,10 @@ select option:disabled{color:#777}
 .hint{font-size:12px;color:#a9a08e;line-height:1.5;margin:10px 0 0}
 
 /* Planos e servicos */
+.mode-switch{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 18px}
+.mode-btn{border:1px solid #5a4926;background:#1b1b1b;color:#ddd;border-radius:12px;padding:13px 10px;font-size:13px;font-weight:bold;letter-spacing:.05em;transition:.15s}
+.mode-btn:hover{border-color:var(--light);color:var(--light)}
+.mode-btn.active{background:linear-gradient(135deg,#f0d887,#b58d36);color:#171208;border-color:#f0d887}
 .plans{display:grid;grid-template-columns:1fr 1fr;gap:13px}
 .plan-card{display:flex;flex-direction:column;justify-content:space-between;background:linear-gradient(145deg,#242424,#121212);border:1px solid #554522;border-radius:15px;padding:18px;transition:.18s}
 .plan-card:hover{border-color:var(--light)}
@@ -261,43 +265,52 @@ footer{text-align:center;color:#777;font-size:11px;margin-top:26px;letter-spacin
   </div>
 </section>
 
-<!-- Vitrine: Planos e Servicos Avulsos -->
+<!-- Vitrine: Planos e Servicos Avulsos por Categoria -->
 <section id="viewCatalog">
   <div class="panel">
-    <h2>Nossos Planos</h2>
-    <p class="intro">Escolha um plano mensal. Após solicitar e realizar o pagamento, seu plano é ativado para marcar os cortes direto pela sua conta.</p>
-    <div class="plans" id="catalogPlansGrid"></div>
-    <div class="msg" id="catalogPlanMsg"></div>
-  </div>
+    <h2>O que deseja agendar?</h2>
+    <p class="intro">Escolha a categoria abaixo: nossos planos mensais ou serviços avulsos.</p>
+    <div class="mode-switch" role="group" aria-label="Categoria de agendamento">
+      <button type="button" class="mode-btn active" id="catPlansBtn">NOSSOS PLANOS</button>
+      <button type="button" class="mode-btn" id="catServicesBtn">SERVIÇOS AVULSOS</button>
+    </div>
 
-  <div class="panel">
-    <h2>Serviços Avulsos</h2>
-    <p class="intro">Selecione um ou mais serviços avulsos para agendar.</p>
-    <div class="service-grid" id="catalogServicesGrid"></div>
-    <p class="hint" id="serviceSelectHint">Nenhum serviço selecionado.</p>
+    <div id="catPlansArea">
+      <h3>Nossos Planos</h3>
+      <p class="intro">Escolha um plano mensal. Após solicitar e realizar o pagamento, seu plano é ativado para marcar os cortes direto pela sua conta.</p>
+      <div class="plans" id="catalogPlansGrid"></div>
+      <div class="msg" id="catalogPlanMsg"></div>
+    </div>
 
-    <div id="avulsoFormWrap" hidden style="margin-top:16px;padding-top:16px;border-top:1px solid #3c311b">
-      <h3>Agendar serviços selecionados</h3>
-      <form id="serviceBookingForm">
-        <div class="field-grid">
-          <div class="field">
-            <label for="svcBookDate">Data desejada</label>
-            <input id="svcBookDate" type="date" required>
+    <div id="catServicesArea" hidden>
+      <h3>Serviços Avulsos</h3>
+      <p class="intro">Selecione um ou mais serviços avulsos para agendar.</p>
+      <div class="service-grid" id="catalogServicesGrid"></div>
+      <p class="hint" id="serviceSelectHint">Nenhum serviço selecionado.</p>
+
+      <div id="avulsoFormWrap" hidden style="margin-top:16px;padding-top:16px;border-top:1px solid #3c311b">
+        <h3>Agendar serviços selecionados</h3>
+        <form id="serviceBookingForm">
+          <div class="field-grid">
+            <div class="field">
+              <label for="svcBookDate">Data desejada</label>
+              <input id="svcBookDate" type="date" required>
+            </div>
+            <div class="field">
+              <label for="svcBookTime">Horário disponível</label>
+              <select id="svcBookTime" required><option value="">Selecione a data primeiro</option></select>
+            </div>
+            <div class="field full">
+              <label for="svcBookNotes">Observações (opcional)</label>
+              <input id="svcBookNotes" placeholder="Alguma preferência?">
+            </div>
           </div>
-          <div class="field">
-            <label for="svcBookTime">Horário disponível</label>
-            <select id="svcBookTime" required><option value="">Selecione a data primeiro</option></select>
+          <div class="actions">
+            <button type="submit" class="action primary" id="svcBookSubmit">AGENDAR SERVIÇO AVULSO</button>
           </div>
-          <div class="field full">
-            <label for="svcBookNotes">Observações (opcional)</label>
-            <input id="svcBookNotes" placeholder="Alguma preferência?">
-          </div>
-        </div>
-        <div class="actions">
-          <button type="submit" class="action primary" id="svcBookSubmit">AGENDAR SERVIÇO AVULSO</button>
-        </div>
-        <div class="msg" id="svcBookMsg"></div>
-      </form>
+          <div class="msg" id="svcBookMsg"></div>
+        </form>
+      </div>
     </div>
   </div>
 </section>
@@ -470,6 +483,7 @@ const state = {
   deletedPlanIds: [],
   deletedServiceIds: [],
   view: 'catalog',
+  catalogCategory: 'plans',
   admTab: 'shop'
 };
 
@@ -613,6 +627,18 @@ function renderTopBar() {
     });
   }
 }
+
+function setCatalogCategory(cat) {
+  state.catalogCategory = cat;
+  const isPlans = cat === 'plans';
+  $('#catPlansBtn').classList.toggle('active', isPlans);
+  $('#catServicesBtn').classList.toggle('active', !isPlans);
+  $('#catPlansArea').hidden = !isPlans;
+  $('#catServicesArea').hidden = isPlans;
+}
+
+$('#catPlansBtn').addEventListener('click', () => setCatalogCategory('plans'));
+$('#catServicesBtn').addEventListener('click', () => setCatalogCategory('services'));
 
 function setAuthTab(tab) {
   const isLogin = tab === 'login';

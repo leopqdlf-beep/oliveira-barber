@@ -663,18 +663,21 @@ const sb = window.supabase.createClient(
   window.OLIVEIRA_SUPABASE.publishableKey
 );
 
-const sbClientCreator = window.supabase.createClient(
-  window.OLIVEIRA_SUPABASE.url,
-  window.OLIVEIRA_SUPABASE.publishableKey,
-  {
-    auth: {
-      persistSession: false,
-      autoRefreshToken: false,
-      detectSessionInUrl: false,
-      storageKey: 'oliveira-adm-creator-ephemeral'
-    }
+async function registerPhoneAccount(fullName, rawPhone, password) {
+  const res = await fetch(`${window.OLIVEIRA_SUPABASE.url}/functions/v1/phone-auth`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'apikey': window.OLIVEIRA_SUPABASE.publishableKey
+    },
+    body: JSON.stringify({ full_name: fullName, phone: rawPhone, password })
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(data.message || `Erro HTTP ${res.status}`);
   }
-);
+  return data;
+}
 
 const $ = s => document.querySelector(s);
 const state = {
@@ -1054,7 +1057,9 @@ $('#loginForm').addEventListener('submit', async e => {
 $('#signupForm').addEventListener('submit', async e => {
   e.preventDefault();
   clearMsg('#signupMsg');
+  const fullName = $('#signupName').value.trim();
   const rawPhone = $('#signupPhone').value.trim();
+  const password = $('#signupPass').value;
   const authEmail = phoneToAuthEmail(rawPhone);
   if (!authEmail) {
     showMsg('#signupMsg', 'err', 'Informe seu WhatsApp com DDD. Ex.: (21) 99999-9999.');
@@ -1063,31 +1068,17 @@ $('#signupForm').addEventListener('submit', async e => {
   const btn = $('#signupSubmit');
   btn.disabled = true;
   try {
-    const { data, error } = await sb.auth.signUp({
-      email: authEmail,
-      password: $('#signupPass').value,
-      options: {
-        data: {
-          full_name: $('#signupName').value.trim(),
-          phone: formatPhone(rawPhone)
-        }
-      }
+    const created = await registerPhoneAccount(fullName, rawPhone, password);
+    const { data, error } = await sb.auth.signInWithPassword({
+      email: created.email || authEmail,
+      password
     });
     if (error) throw error;
-    if (data.session) {
-      await hydrateSession(data.session);
-      setView(isAdmin() ? 'admin' : 'client');
-    } else {
-      showMsg('#signupMsg', 'info', 'Conta criada, mas o Supabase ainda exige confirmação de e-mail. Peça ao administrador para desmarcar "Confirm email" no Supabase Auth para entrar direto pelo número.');
-      $('#signupForm').reset();
-    }
+    await hydrateSession(data.session);
+    $('#signupForm').reset();
+    setView(isAdmin() ? 'admin' : 'client');
   } catch (err) {
-    const msg = String(err.message || '');
-    if (/already registered/i.test(msg)) {
-      showMsg('#signupMsg', 'err', 'Este número já está cadastrado. Clique na aba ENTRAR para acessar sua conta.');
-    } else {
-      showMsg('#signupMsg', 'err', 'Erro ao criar conta: ' + (msg || 'tente novamente.'));
-    }
+    showMsg('#signupMsg', 'err', err.message || 'Erro ao criar conta. Tente novamente.');
   } finally {
     btn.disabled = false;
   }
@@ -1847,19 +1838,8 @@ $('#admCreateClientForm').addEventListener('submit', async e => {
   btn.disabled = true;
   try {
     const formattedPhone = formatPhone(rawPhone);
-    const { data, error } = await sbClientCreator.auth.signUp({
-      email: authEmail,
-      password,
-      options: {
-        data: {
-          full_name: fullName,
-          phone: formattedPhone
-        }
-      }
-    });
-    if (error) throw error;
-    const newUserId = data?.user?.id;
-    await sbClientCreator.auth.signOut().catch(() => {});
+    const created = await registerPhoneAccount(fullName, rawPhone, password);
+    const newUserId = created?.user_id;
 
     let planMsg = '';
     if (planId && newUserId) {
@@ -1899,19 +1879,11 @@ $('#admCreateClientForm').addEventListener('submit', async e => {
     $('#admNewClientWaLink').href = `https://wa.me/${waTo}?text=${encodeURIComponent(inviteText)}`;
     $('#admNewClientWaWrap').hidden = false;
 
-    const needsConfirmNote = !data?.session
-      ? ' (Lembre-se de desmarcar "Confirm email" no Supabase Auth para que o cliente entre imediatamente pelo número.)'
-      : '';
-    showMsg('#admClientsMsg', 'ok', `Cliente ${fullName} cadastrado com sucesso${planMsg}!${needsConfirmNote}`);
+    showMsg('#admClientsMsg', 'ok', `Cliente ${fullName} cadastrado e pronto para acessar${planMsg}!`);
     $('#admCreateClientForm').reset();
     await loadAdminData();
   } catch (err) {
-    const msg = String(err.message || '');
-    if (/already registered/i.test(msg)) {
-      showMsg('#admClientsMsg', 'err', 'Já existe um cliente cadastrado com esse número de WhatsApp.');
-    } else {
-      showMsg('#admClientsMsg', 'err', 'Não foi possível cadastrar o cliente: ' + msg);
-    }
+    showMsg('#admClientsMsg', 'err', 'Não foi possível cadastrar o cliente: ' + (err.message || 'tente novamente.'));
   } finally {
     btn.disabled = false;
   }

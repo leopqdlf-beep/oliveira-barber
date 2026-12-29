@@ -664,12 +664,17 @@ const sb = window.supabase.createClient(
 );
 
 async function registerPhoneAccount(fullName, rawPhone, password) {
+  const headers = {
+    'Content-Type': 'application/json',
+    'apikey': window.OLIVEIRA_SUPABASE.publishableKey
+  };
+  const { data: { session } } = await sb.auth.getSession();
+  if (session?.access_token) {
+    headers['Authorization'] = `Bearer ${session.access_token}`;
+  }
   const res = await fetch(`${window.OLIVEIRA_SUPABASE.url}/functions/v1/phone-auth`, {
     method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'apikey': window.OLIVEIRA_SUPABASE.publishableKey
-    },
+    headers,
     body: JSON.stringify({ full_name: fullName, phone: rawPhone, password })
   });
   const data = await res.json().catch(() => ({}));
@@ -864,6 +869,17 @@ function renderDynamicPixBox(container, pixData, opts) {
 
 function esc(s) {
   return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+function isSafeHttpsUrl(u) {
+  const s = String(u || '').trim();
+  if (!s) return false;
+  try {
+    const parsed = new URL(s);
+    return parsed.protocol === 'https:';
+  } catch (e) {
+    return false;
+  }
 }
 
 function showMsg(selector, type, text) {
@@ -1122,14 +1138,22 @@ function renderShopStatusUI() {
 }
 
 async function loadPublicCatalog() {
-  const [setRes, planRes, svcRes] = await Promise.all([
-    sb.from('shop_settings').select('*').eq('id', 1).maybeSingle(),
-    sb.from('plans').select('*').eq('active', true).order('sort_order', { ascending: true }),
-    sb.from('services').select('*').eq('active', true).order('sort_order', { ascending: true })
-  ]);
-  if (setRes.data) state.settings = setRes.data;
-  if (planRes.data) state.plans = planRes.data;
-  if (svcRes.data) state.services = svcRes.data;
+  try {
+    const [setRes, planRes, svcRes] = await Promise.all([
+      sb.from('shop_settings').select('*').eq('id', 1).maybeSingle(),
+      sb.from('plans').select('*').eq('active', true).order('sort_order', { ascending: true }),
+      sb.from('services').select('*').eq('active', true).order('sort_order', { ascending: true })
+    ]);
+    if (setRes.error || planRes.error || svcRes.error) {
+      throw setRes.error || planRes.error || svcRes.error;
+    }
+    if (setRes.data) state.settings = setRes.data;
+    if (planRes.data) state.plans = planRes.data;
+    if (svcRes.data) state.services = svcRes.data;
+    clearMsg('#catalogPlanMsg');
+  } catch (err) {
+    showMsg('#catalogPlanMsg', 'err', 'Não foi possível carregar os planos e serviços agora. Atualize a página em instantes.');
+  }
   renderShopStatusUI();
   renderCatalog();
 }
@@ -1335,7 +1359,8 @@ function renderClientArea() {
     `;
     $('#planBookingPanel').hidden = state.settings.shop_open === false;
   } else if (pendingSub) {
-    const cardLink = String(state.settings.card_payment_link || '').trim();
+    const rawCardLink = String(state.settings.card_payment_link || '').trim();
+    const cardLink = isSafeHttpsUrl(rawCardLink) ? rawCardLink : '';
     const cardBtnHtml = cardLink
       ? `<a class="action secondary" href="${esc(cardLink)}" target="_blank" rel="noopener noreferrer">💳 PAGAR NO CARTÃO ↗</a>`
       : '';
@@ -1699,13 +1724,18 @@ $('#admToggleShopBtn').addEventListener('click', async () => {
 
 $('#admSaveShopBtn').addEventListener('click', async () => {
   clearMsg('#admShopMsg');
+  const cardLink = $('#admCardLink').value.trim();
+  if (cardLink && !isSafeHttpsUrl(cardLink)) {
+    showMsg('#admShopMsg', 'err', 'O Link de pagamento por Cartão precisa começar com https://');
+    return;
+  }
   const { data, error } = await sb
     .from('shop_settings')
     .update({
       closed_message: $('#admClosedMsg').value.trim() || 'Estamos fechados no momento. Voltamos em breve!',
       pix_key: $('#admPixKey').value.trim(),
       pix_name: $('#admPixName').value.trim() || 'Oliveira Barber',
-      card_payment_link: $('#admCardLink').value.trim(),
+      card_payment_link: cardLink,
       whatsapp: $('#admWhatsapp').value.replace(/\D/g, '') || '5521985057443',
       opening_time: $('#admOpenTime').value || '09:00',
       closing_time: $('#admCloseTime').value || '20:00',
